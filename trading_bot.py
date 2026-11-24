@@ -380,6 +380,21 @@ class PaperBroker:
             )
 
 
+def _load_dotenv(dotenv_path: Path) -> None:
+    """Lightweight .env loader so secrets stay out of shell history and git."""
+    if not dotenv_path.exists():
+        return
+    for raw_line in dotenv_path.read_text().splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+
 class LiveCCXTBroker:
     """Live exchange execution adapter via CCXT with strict notional & kill-switch guards."""
 
@@ -388,20 +403,23 @@ class LiveCCXTBroker:
         symbol: str = "BTC/USD",
         max_notional_usd: float = 500.0,
         min_rebalance_delta: float = 0.10,
+        order_type: str = "limit",
+        dry_run: bool = False,
     ) -> None:
         try:
             import ccxt  # type: ignore
         except ImportError as exc:
             raise RuntimeError(
-                "Live exchange mode requires `ccxt` (`pip install ccxt`) and API credentials in env vars."
+                "Live exchange mode requires `ccxt` (`.venv/bin/pip install ccxt`) and API credentials in `.env`."
             ) from exc
 
-        exchange_id = os.environ.get("EXCHANGE_ID", "coinbase")
-        api_key = os.environ.get("EXCHANGE_API_KEY", "")
-        api_secret = os.environ.get("EXCHANGE_API_SECRET", "")
+        exchange_id = os.environ.get("EXCHANGE_ID", "coinbase").strip()
+        api_key = os.environ.get("EXCHANGE_API_KEY", "").strip()
+        # Unescape literal `\n` for Coinbase Advanced Trade CDP ECDSA PEM keys
+        api_secret = os.environ.get("EXCHANGE_API_SECRET", "").strip().replace("\\n", "\n")
         if not api_key or not api_secret:
             raise RuntimeError(
-                "Missing EXCHANGE_API_KEY / EXCHANGE_API_SECRET environment variables for --mode live."
+                "Missing EXCHANGE_API_KEY / EXCHANGE_API_SECRET in `.env` or environment variables."
             )
 
         ex_cls = getattr(ccxt, exchange_id)
@@ -409,23 +427,58 @@ class LiveCCXTBroker:
         self.symbol = symbol
         self.max_notional_usd = max_notional_usd
         self.min_rebalance_delta = min_rebalance_delta
+        self.order_type = order_type
+        self.dry_run = dry_run
 
     def execute_decision(self, decision: SignalDecision, bid: float, ask: float) -> str:
         mid = 0.5 * (bid + ask)
         bal = self.exchange.fetch_balance()
-        base_ccy, quote_ccy = self.symbol.split("/")
-        cur_btc = float(bal.get("total", {}).get(base_ccy, 0.0))
-        cur_quote = float(bal.get("total", {}).get(quote_ccy, 0.0))
-        effective_cap = min(cur_quote + cur_btc * mid, self.max_notional_usd)
+        pair_core = self.symbol.split(":")[0]
+        base_ccy, quote_ccy = pair_core.split("/")
 
+        # Spot vs Perpetual Futures position lookup
+        if ":" in self.symbol:
+            positions = self.exchange.fetch_positions([self.symbol])
+            cur_btc = 0.0
+            for p in positions:
+                if p.get("symbol") == self.symbol:
+                    contracts = float(p.get("contracts") or 0.0)
+                    c_size = float(p.get("contractSize") or 1.0)
+                    sign = -1.0 if p.get("side") == "short" else 1.0
+                    cur_btc = sign * contracts * c_size
+            cur_quote = float(bal.get("total", {}).get(quote_ccy, 0.0))
+            acct_equity = cur_quote
+        else:
+            cur_btc = float(bal.get("total", {}).get(base_ccy, 0.0))
+            cur_quote = float(bal.get("total", {}).get(quote_ccy, 0.0))
+            acct_equity = cur_quote + cur_btc * mid
+
+        effective_cap = min(acct_equity, self.max_notional_usd)
         target_btc = (effective_cap * decision.target_weight) / mid
         delta_btc = target_btc - cur_btc
+
         if abs(delta_btc * mid) < max(15.0, effective_cap * self.min_rebalance_delta):
-            return f"LIVE HOLD (cur={cur_btc:.6f} BTC, target={target_btc:.6f} BTC)"
+            return (
+                f"LIVE HOLD (Equity=${acct_equity:,.2f}, Cap=${effective_cap:,.2f}, "
+                f"Pos={cur_btc:.6f} BTC -> Target={target_btc:.6f} BTC)"
+            )
 
         side = "buy" if delta_btc > 0 else "sell"
-        order = self.exchange.create_market_order(self.symbol, side, abs(delta_btc))
-        return f"LIVE {side.upper()} {abs(delta_btc):.6f} {self.symbol} (Order ID: {order.get('id')})"
+        limit_px = bid if side == "buy" else ask
+        if self.dry_run:
+            return (
+                f"DRY-RUN LIVE AUTH OK (Equity=${acct_equity:,.2f}) -> WOULD {side.upper()} "
+                f"{abs(delta_btc):.6f} {self.symbol} ({self.order_type} @ ${limit_px:,.2f})"
+            )
+
+        if self.order_type == "limit":
+            order = self.exchange.create_limit_order(self.symbol, side, abs(delta_btc), limit_px)
+        else:
+            order = self.exchange.create_market_order(self.symbol, side, abs(delta_btc))
+        return (
+            f"LIVE {side.upper()} {abs(delta_btc):.6f} {self.symbol} "
+            f"({self.order_type}, Order ID: {order.get('id')})"
+        )
 
 
 def seconds_until_next_bar_close(timeframe: str, buffer_sec: int = 8) -> float:
@@ -474,20 +527,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Multi-Scale Momentum + FFTFlow Risk Execution Bot.")
     parser.add_argument("--timeframe", choices=["2h", "6h"], default="2h", help="2h (max Sharpe) or 6h (min DD).")
     parser.add_argument("--mode", choices=["paper", "live"], default="paper")
-    parser.add_argument("--confirm-live", action="store_true", help="Required safety flag for --mode live.")
-    parser.add_argument("--long-only", action="store_true", help="Spot mode (clamps short signals to 100% cash).")
+    parser.add_argument("--confirm-live", action="store_true", help="Required safety flag for real orders in --mode live.")
+    parser.add_argument("--dry-run-live", action="store_true", help="Verify real API keys & balance without placing orders.")
+    parser.add_argument("--symbol", type=str, default="BTC/USD", help="CCXT pair (e.g. BTC/USD spot or BTC/USDC:USDC perps).")
+    parser.add_argument("--order-type", choices=["limit", "market"], default="limit", help="Limit at BBO (lower fees) vs market.")
+    parser.add_argument("--long-only", action="store_true", help="Spot mode (clamps short signals to full cash).")
     parser.add_argument("--capital-usd", type=float, default=10000.0, help="Initial paper portfolio USD.")
     parser.add_argument("--max-notional-usd", type=float, default=500.0, help="Hard USD cap in --mode live.")
-    parser.add_argument("--max-drawdown-pct", type=float, default=15.0, help="Kill-switch max drawdown %.")
+    parser.add_argument("--max-drawdown-pct", type=float, default=15.0, help="Kill-switch max drawdown percent.")
     parser.add_argument("--fee-bps", type=float, default=3.0, help="Simulated fee bps per leg in paper mode.")
     parser.add_argument("--offline", action="store_true", help="Use cached data/btc_usd_1h.csv instead of network.")
     parser.add_argument("--loop", action="store_true", help="Run continuously at every 2h/6h UTC candle close.")
     args = parser.parse_args()
 
-    if args.mode == "live" and not args.confirm_live:
-        raise SystemExit("Refusing to start in --mode live without explicit --confirm-live safety flag.")
+    if args.mode == "live" and not (args.confirm_live or args.dry_run_live):
+        raise SystemExit(
+            "Refusing to start in --mode live without --dry-run-live (test auth) or --confirm-live (real orders)."
+        )
 
     root = Path(__file__).resolve().parent
+    _load_dotenv(root / ".env")
     device = select_device()
     ckpt_path = root / "checkpoints" / f"btc_{args.timeframe}_fftflow.pt"
     model, ckpt_meta = load_strategy_model(ckpt_path, device=device)
@@ -505,8 +564,10 @@ def main() -> None:
     )
     live_broker = (
         LiveCCXTBroker(
-            symbol="BTC/USD",
+            symbol=args.symbol,
             max_notional_usd=args.max_notional_usd,
+            order_type=args.order_type,
+            dry_run=args.dry_run_live,
         )
         if args.mode == "live"
         else None
