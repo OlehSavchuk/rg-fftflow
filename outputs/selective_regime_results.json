@@ -1,0 +1,126 @@
+{
+  "6-Hour": {
+    "timeframe": "6-Hour",
+    "oos_bars": 2487,
+    "oos_start": "2025-03-12",
+    "oos_end": "2026-11-24",
+    "strategies": {
+      "0. Buy & Hold BTC": {
+        "net_cum_pct": -28.13,
+        "gross_cum_pct": -28.13,
+        "net_sharpe": -0.47,
+        "max_dd_pct": -54.03,
+        "time_in_mkt_pct": 100.0,
+        "active_win_rate_pct": 51.67,
+        "rebalances": 1
+      },
+      "1. Flow Always-In (Unfiltered)": {
+        "net_cum_pct": -1.5,
+        "gross_cum_pct": 26.16,
+        "net_sharpe": -0.05,
+        "max_dd_pct": -22.25,
+        "time_in_mkt_pct": 100.0,
+        "active_win_rate_pct": 53.16,
+        "rebalances": 2251
+      },
+      "2. Flow Only in Low Pred-Vol (<P40)": {
+        "net_cum_pct": -9.24,
+        "gross_cum_pct": 18.67,
+        "net_sharpe": -0.34,
+        "max_dd_pct": -17.64,
+        "time_in_mkt_pct": 34.3,
+        "active_win_rate_pct": 55.22,
+        "rebalances": 779
+      },
+      "3. Obvious Momentum Only (Cash in Chop)": {
+        "net_cum_pct": 11.06,
+        "gross_cum_pct": 14.85,
+        "net_sharpe": 0.34,
+        "max_dd_pct": -23.83,
+        "time_in_mkt_pct": 11.5,
+        "active_win_rate_pct": 44.91,
+        "rebalances": 112
+      },
+      "4. Obvious Mom + Flow Low-Vol Gate & Sizing": {
+        "net_cum_pct": 12.22,
+        "gross_cum_pct": 15.76,
+        "net_sharpe": 0.7,
+        "max_dd_pct": -7.81,
+        "time_in_mkt_pct": 6.8,
+        "active_win_rate_pct": 49.11,
+        "rebalances": 146
+      },
+      "5. Obvious Mom + Flow Drift Agreement + Vol Gate": {
+        "net_cum_pct": 3.15,
+        "gross_cum_pct": 5.68,
+        "net_sharpe": 0.28,
+        "max_dd_pct": -9.26,
+        "time_in_mkt_pct": 3.9,
+        "active_win_rate_pct": 51.04,
+        "rebalances": 98
+      }
+    }
+  },
+  "2-Hour": {
+    "timeframe": "2-Hour",
+    "oos_bars": 7500,
+    "oos_start": "2025-03-09",
+    "oos_end": "2026-11-23",
+    "strategies": {
+      "0. Buy & Hold BTC": {
+        "net_cum_pct": -29.11,
+        "gross_cum_pct": -29.11,
+        "net_sharpe": -0.48,
+        "max_dd_pct": -55.42,
+        "time_in_mkt_pct": 100.0,
+        "active_win_rate_pct": 50.48,
+        "rebalances": 1
+      },
+      "1. Flow Always-In (Unfiltered)": {
+        "net_cum_pct": -25.68,
+        "gross_cum_pct": 31.73,
+        "net_sharpe": -1.24,
+        "max_dd_pct": -35.1,
+        "time_in_mkt_pct": 100.0,
+        "active_win_rate_pct": 51.86,
+        "rebalances": 6523
+      },
+      "2. Flow Only in Low Pred-Vol (<P40)": {
+        "net_cum_pct": -41.68,
+        "gross_cum_pct": 25.41,
+        "net_sharpe": -2.01,
+        "max_dd_pct": -45.24,
+        "time_in_mkt_pct": 31.7,
+        "active_win_rate_pct": 53.74,
+        "rebalances": 2246
+      },
+      "3. Obvious Momentum Only (Cash in Chop)": {
+        "net_cum_pct": 33.33,
+        "gross_cum_pct": 44.75,
+        "net_sharpe": 0.96,
+        "max_dd_pct": -14.97,
+        "time_in_mkt_pct": 8.9,
+        "active_win_rate_pct": 48.95,
+        "rebalances": 274
+      },
+      "4. Obvious Mom + Flow Low-Vol Gate & Sizing": {
+        "net_cum_pct": 8.87,
+        "gross_cum_pct": 15.62,
+        "net_sharpe": 0.67,
+        "max_dd_pct": -8.38,
+        "time_in_mkt_pct": 4.2,
+        "active_win_rate_pct": 46.98,
+        "rebalances": 294
+      },
+      "5. Obvious Mom + Flow Drift Agreement + Vol Gate": {
+        "net_cum_pct": 0.48,
+        "gross_cum_pct": 4.02,
+        "net_sharpe": 0.06,
+        "max_dd_pct": -5.1,
+        "time_in_mkt_pct": 1.3,
+        "active_win_rate_pct": 44.9,
+        "rebalances": 136
+      }
+    }
+  }
+}
