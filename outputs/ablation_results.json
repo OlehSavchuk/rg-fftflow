@@ -1,0 +1,61 @@
+{
+  "1. Rolling-Vol GBM (No ML)": {
+    "test_nll_nats": -56.204,
+    "crps_60m_usd": 237.78,
+    "range_crps_60m_usd": 206.79,
+    "mae_60m_usd": 308.27,
+    "dir_acc_60m_pct": 49.52,
+    "cov_90_pct": 88.9,
+    "range_cov_90_pct": 62.6,
+    "calib_ece_pct": 5.2,
+    "params": 0
+  },
+  "2. Neural Gaussian (No Flow)": {
+    "test_nll_nats": -57.743,
+    "crps_60m_usd": 235.02,
+    "range_crps_60m_usd": 183.17,
+    "mae_60m_usd": 310.31,
+    "dir_acc_60m_pct": 48.66,
+    "cov_90_pct": 89.7,
+    "range_cov_90_pct": 67.6,
+    "calib_ece_pct": 5.58,
+    "params": 105640,
+    "train_sec": 32.9
+  },
+  "3. Neural Student-t (No Flow)": {
+    "test_nll_nats": -59.591,
+    "crps_60m_usd": 234.25,
+    "range_crps_60m_usd": 166.65,
+    "mae_60m_usd": 311.17,
+    "dir_acc_60m_pct": 48.77,
+    "cov_90_pct": 90.4,
+    "range_cov_90_pct": 76.8,
+    "calib_ece_pct": 4.64,
+    "params": 105641,
+    "train_sec": 37.9
+  },
+  "4. Time-Domain RealNVP (No FFT)": {
+    "test_nll_nats": -59.719,
+    "crps_60m_usd": 234.0,
+    "range_crps_60m_usd": 161.53,
+    "mae_60m_usd": 311.89,
+    "dir_acc_60m_pct": 51.44,
+    "cov_90_pct": 87.9,
+    "range_cov_90_pct": 82.5,
+    "calib_ece_pct": 2.04,
+    "params": 359689,
+    "train_sec": 47.6
+  },
+  "5. Conditional FFT-Flow (Full)": {
+    "test_nll_nats": -59.651,
+    "crps_60m_usd": 233.71,
+    "range_crps_60m_usd": 162.03,
+    "mae_60m_usd": 312.13,
+    "dir_acc_60m_pct": 51.66,
+    "cov_90_pct": 87.9,
+    "range_cov_90_pct": 81.4,
+    "calib_ece_pct": 2.2,
+    "params": 359689,
+    "train_sec": 48.3
+  }
+}

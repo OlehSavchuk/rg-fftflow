@@ -43,6 +43,7 @@ class FFTFlow(nn.Module):
         scale_bound: float = 1.5,
         base_dist: str = "normal",
         init_df: float = 5.0,
+        use_fft: bool = True,
     ) -> None:
         super().__init__()
         if dim < 4 or dim % 2 != 0:
@@ -50,15 +51,16 @@ class FFTFlow(nn.Module):
         self.dim = dim
         self.context_dim = context_dim
         self.base_dist_type = base_dist
+        self.use_fft = use_fft
 
         perm1, perm2 = build_spectral_permutations(dim)
 
         # Build latent -> data (`forward`) chain so that `inverse` (data -> latent)
         # applies RealFFT first, then RealNVP in spectral space, then Invert(RealFFT).
-        forward_steps = [
-            RealFFT(dim),
-            Permute(perm1),
-        ]
+        forward_steps = []
+        if use_fft:
+            forward_steps.append(RealFFT(dim))
+        forward_steps.append(Permute(perm1))
         for _ in range(num_layers):
             forward_steps.append(
                 RealNVP(
@@ -71,7 +73,8 @@ class FFTFlow(nn.Module):
             )
             forward_steps.append(Permute(perm2))
         forward_steps.append(Invert(Permute(perm1)))
-        forward_steps.append(Invert(RealFFT(dim)))
+        if use_fft:
+            forward_steps.append(Invert(RealFFT(dim)))
 
         self.bijector = Chain(forward_steps)
 
@@ -134,7 +137,11 @@ class FFTFlow(nn.Module):
         dtype: torch.dtype = torch.float32,
     ) -> torch.Tensor:
         if device is None:
-            device = next(self.parameters()).device
+            if context is not None:
+                device = context.device
+            else:
+                param_or_buf = next(iter(self.parameters()), next(iter(self.buffers()), None))
+                device = param_or_buf.device if param_or_buf is not None else torch.device("cpu")
         if context is None:
             z = self._base_sample((num_samples,), device=device, dtype=dtype)
             x, _ = self.bijector.forward(z, context=None)
@@ -154,7 +161,8 @@ class FFTFlow(nn.Module):
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """Reparameterized sample + exact log_prob for Reverse-KL / physics training."""
         if device is None:
-            device = next(self.parameters()).device
+            param_or_buf = next(iter(self.parameters()), next(iter(self.buffers()), None))
+            device = param_or_buf.device if param_or_buf is not None else torch.device("cpu")
         if self.base_dist_type != "normal":
             raise ValueError("Reparameterized Reverse-KL requires base_dist='normal'.")
         z = torch.randn((num_samples, self.dim), device=device, dtype=dtype)
@@ -182,11 +190,13 @@ class MarketContextEncoder(nn.Module):
         context_dim: int = 96,
         horizon: int = 12,
         dropout: float = 0.1,
+        use_fft: bool = True,
     ) -> None:
         super().__init__()
         self.lookback = lookback
         self.horizon = horizon
-        self.fft = RealFFT(lookback)
+        self.use_fft = use_fft
+        self.fft = RealFFT(lookback) if use_fft else None
 
         # Temporal convolutional + GRU branch for local microstructure & recent bars
         self.temporal_conv = nn.Sequential(
@@ -245,10 +255,14 @@ class MarketContextEncoder(nn.Module):
         _, h_last = self.gru(conv_out)
         h_temporal = h_last.squeeze(0)  # (B, 64)
 
-        # Causal FFT strictly inside x_past window (channels 0=return, 1=range)
-        ret_fft, _ = self.fft.forward(x_past[:, :, 0])
-        rng_fft, _ = self.fft.forward(x_past[:, :, 1])
-        h_spec = self.spectral_proj(torch.cat([ret_fft, rng_fft], dim=-1))
+        # Causal FFT strictly inside x_past window (or raw time-domain when use_fft=False)
+        if self.fft is not None:
+            ret_feat, _ = self.fft.forward(x_past[:, :, 0])
+            rng_feat, _ = self.fft.forward(x_past[:, :, 1])
+        else:
+            ret_feat = x_past[:, :, 0]
+            rng_feat = x_past[:, :, 1]
+        h_spec = self.spectral_proj(torch.cat([ret_feat, rng_feat], dim=-1))
 
         h_recent = x_past[:, -self.recent_lags :, :].reshape(x_past.shape[0], -1)
         context = self.fusion(torch.cat([h_temporal, h_spec, h_recent], dim=-1))
@@ -283,16 +297,19 @@ class ConditionalFFTFlow(nn.Module):
         hidden_dims: Sequence[int] = (128, 128),
         dropout: float = 0.1,
         base_dist: str = "student_t",
+        use_fft: bool = True,
     ) -> None:
         super().__init__()
         self.lookback = lookback
         self.horizon = horizon
+        self.use_fft = use_fft
         self.encoder = MarketContextEncoder(
             lookback=lookback,
             in_channels=in_channels,
             context_dim=context_dim,
             horizon=horizon,
             dropout=dropout,
+            use_fft=use_fft,
         )
         self.flow = FFTFlow(
             dim=horizon,
@@ -303,6 +320,7 @@ class ConditionalFFTFlow(nn.Module):
             scale_bound=1.2,
             base_dist=base_dist,
             init_df=4.5,
+            use_fft=use_fft,
         )
 
     def log_prob(
