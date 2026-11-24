@@ -56,3 +56,23 @@ fftflow-btc/
 # Optional: run the original 1D double-well lattice physics experiment in PyTorch
 .venv/bin/python physics_double_well.py
 ```
+
+---
+
+## Live & Paper Execution Bot (`trading_bot.py`)
+
+Executes the walk-forward validated **Multi-Scale Momentum + `ConditionalFFTFlow` Forward Volatility Sizing** strategy on `2h` (highest Sharpe `+0.98`) or `6h` (lowest drawdown `-7.8%`) `BTC-USD` candles.
+
+```bash
+# 1. Train & save the production 2h and 6h FFTFlow checkpoints
+.venv/bin/python train_strategy_models.py
+
+# 2. Run one live paper-trading evaluation cycle (fetches Coinbase candles + live bid/ask)
+.venv/bin/python trading_bot.py --timeframe 2h --mode paper
+
+# 3. Run continuously 24/7 at every 2-hour UTC candle close (Spot Long/Cash mode)
+.venv/bin/python trading_bot.py --timeframe 2h --mode paper --long-only --loop
+
+# 4. Live exchange execution (requires ccxt + EXCHANGE_ID, EXCHANGE_API_KEY, EXCHANGE_API_SECRET)
+.venv/bin/python trading_bot.py --timeframe 2h --mode live --confirm-live --max-notional-usd 500 --loop
+```
