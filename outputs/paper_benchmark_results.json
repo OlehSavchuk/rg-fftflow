@@ -1,0 +1,279 @@
+{
+  "task_returns_96": {
+    "GARCH(1,1)-Student-t": {
+      "params": 5,
+      "metrics": {
+        "nll": {
+          "mean": -482.696,
+          "std": 0.0
+        },
+        "term_crps": {
+          "mean": 636.135,
+          "std": 0.372
+        },
+        "range_crps": {
+          "mean": 567.054,
+          "std": 0.393
+        },
+        "ece_pct": {
+          "mean": 9.391,
+          "std": 0.424
+        }
+      }
+    },
+    "Fourier Flows (ICLR 2021)": {
+      "params": 217544,
+      "metrics": {
+        "nll": {
+          "mean": -466.852,
+          "std": 0.143
+        },
+        "term_crps": {
+          "mean": 629.8,
+          "std": 2.01
+        },
+        "range_crps": {
+          "mean": 519.77,
+          "std": 5.782
+        },
+        "ece_pct": {
+          "mean": 3.288,
+          "std": 0.466
+        }
+      }
+    },
+    "CFM-TS (Flow Matching)": {
+      "params": 267488,
+      "metrics": {
+        "nll": {
+          "mean": null,
+          "std": null
+        },
+        "term_crps": {
+          "mean": 661.164,
+          "std": 2.216
+        },
+        "range_crps": {
+          "mean": 567.534,
+          "std": 2.572
+        },
+        "ece_pct": {
+          "mean": 6.088,
+          "std": 0.727
+        }
+      }
+    },
+    "Time-Domain RealNVP (No FFT)": {
+      "params": 642945,
+      "metrics": {
+        "nll": {
+          "mean": -479.014,
+          "std": 0.029
+        },
+        "term_crps": {
+          "mean": 631.209,
+          "std": 2.109
+        },
+        "range_crps": {
+          "mean": 468.595,
+          "std": 5.914
+        },
+        "ece_pct": {
+          "mean": 3.531,
+          "std": 0.663
+        }
+      }
+    },
+    "Dense Conditional FFT-Flow": {
+      "params": 642945,
+      "metrics": {
+        "nll": {
+          "mean": -476.989,
+          "std": 0.193
+        },
+        "term_crps": {
+          "mean": 632.64,
+          "std": 6.712
+        },
+        "range_crps": {
+          "mean": 477.672,
+          "std": 5.234
+        },
+        "ece_pct": {
+          "mean": 4.125,
+          "std": 0.881
+        }
+      }
+    },
+    "RG-FFTFlow (Ours)": {
+      "params": 334459,
+      "metrics": {
+        "nll": {
+          "mean": -473.522,
+          "std": 0.155
+        },
+        "term_crps": {
+          "mean": 645.033,
+          "std": 6.724
+        },
+        "range_crps": {
+          "mean": 530.981,
+          "std": 18.31
+        },
+        "ece_pct": {
+          "mean": 3.896,
+          "std": 1.598
+        }
+      }
+    },
+    "TF-RG-FFTFlow (Ours)": {
+      "params": 432999,
+      "metrics": {
+        "nll": {
+          "mean": -473.091,
+          "std": 0.175
+        },
+        "term_crps": {
+          "mean": 646.981,
+          "std": 5.028
+        },
+        "range_crps": {
+          "mean": 538.322,
+          "std": 15.375
+        },
+        "ece_pct": {
+          "mean": 4.155,
+          "std": 1.374
+        }
+      }
+    }
+  },
+  "task_volatility_96": {
+    "Fourier Flows (ICLR 2021)": {
+      "params": 217544,
+      "metrics": {
+        "nll": {
+          "mean": 58.872,
+          "std": 0.046
+        },
+        "profile_crps": {
+          "mean": 0.341,
+          "std": 0.0
+        },
+        "peak_crps": {
+          "mean": 0.357,
+          "std": 0.004
+        },
+        "ece_pct": {
+          "mean": 1.979,
+          "std": 0.655
+        }
+      }
+    },
+    "CFM-TS (Flow Matching)": {
+      "params": 267488,
+      "metrics": {
+        "nll": {
+          "mean": null,
+          "std": null
+        },
+        "profile_crps": {
+          "mean": 0.333,
+          "std": 0.001
+        },
+        "peak_crps": {
+          "mean": 0.309,
+          "std": 0.001
+        },
+        "ece_pct": {
+          "mean": 6.697,
+          "std": 2.127
+        }
+      }
+    },
+    "Time-Domain RealNVP (No FFT)": {
+      "params": 642945,
+      "metrics": {
+        "nll": {
+          "mean": 61.217,
+          "std": 0.074
+        },
+        "profile_crps": {
+          "mean": 0.335,
+          "std": 0.001
+        },
+        "peak_crps": {
+          "mean": 0.305,
+          "std": 0.003
+        },
+        "ece_pct": {
+          "mean": 11.735,
+          "std": 0.807
+        }
+      }
+    },
+    "Dense Conditional FFT-Flow": {
+      "params": 642945,
+      "metrics": {
+        "nll": {
+          "mean": 59.149,
+          "std": 0.088
+        },
+        "profile_crps": {
+          "mean": 0.328,
+          "std": 0.0
+        },
+        "peak_crps": {
+          "mean": 0.327,
+          "std": 0.002
+        },
+        "ece_pct": {
+          "mean": 16.469,
+          "std": 0.373
+        }
+      }
+    },
+    "RG-FFTFlow (Ours)": {
+      "params": 334459,
+      "metrics": {
+        "nll": {
+          "mean": 59.309,
+          "std": 0.08
+        },
+        "profile_crps": {
+          "mean": 0.335,
+          "std": 0.002
+        },
+        "peak_crps": {
+          "mean": 0.296,
+          "std": 0.003
+        },
+        "ece_pct": {
+          "mean": 5.266,
+          "std": 2.242
+        }
+      }
+    },
+    "TF-RG-FFTFlow (Ours)": {
+      "params": 432999,
+      "metrics": {
+        "nll": {
+          "mean": 59.261,
+          "std": 0.019
+        },
+        "profile_crps": {
+          "mean": 0.33,
+          "std": 0.001
+        },
+        "peak_crps": {
+          "mean": 0.293,
+          "std": 0.001
+        },
+        "ece_pct": {
+          "mean": 6.164,
+          "std": 1.015
+        }
+      }
+    }
+  }
+}

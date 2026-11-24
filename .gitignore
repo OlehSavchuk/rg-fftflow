@@ -6,4 +6,9 @@ data/*.csv
 data/*.parquet
 checkpoints/*.pt
 outputs/*.png
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
 .DS_Store

@@ -2,7 +2,8 @@
 
 import torch
 
-from fftflow import ConditionalFFTFlow, FFTFlow, RealFFT
+from fftflow import ConditionalFFTFlow, FFTFlow, RGFFTFlow, RealFFT
+from fftflow.baselines import FourierFlowICLR2021
 
 
 def test_realfft_orthogonality_and_invertibility() -> None:
@@ -79,8 +80,37 @@ def test_conditional_fftflow_end_to_end() -> None:
     assert torch.all(preds["median_price"] <= preds["q95"])
 
 
+def test_rg_fftflow_and_fourier_flows_exact_jacobian() -> None:
+    torch.manual_seed(99)
+    rg = RGFFTFlow(lookback=48, horizon=24, in_channels=7, context_dim=16, ir_modes=4, ir_layers=3, uv_layers=2).double()
+    ff = FourierFlowICLR2021(lookback=48, horizon=24, in_channels=7, context_dim=16, num_blocks=2, rnn_hidden=16).double()
+
+    for model in (rg, ff):
+        model.eval()
+        for m in model.bijector.modules():
+            if isinstance(m, torch.nn.Linear):
+                torch.nn.init.normal_(m.weight, std=0.08)
+                torch.nn.init.normal_(m.bias, std=0.03)
+
+        z = torch.randn(2, 24, dtype=torch.float64)
+        ctx = torch.randn(2, 16, dtype=torch.float64)
+        u, ldj_f = model.bijector.forward(z, context=ctx)
+        z_rec, ldj_i = model.bijector.inverse(u, context=ctx)
+
+        assert torch.allclose(z, z_rec, atol=1e-10)
+        assert torch.allclose(ldj_f, -ldj_i, atol=1e-10)
+
+        jac = torch.autograd.functional.jacobian(
+            lambda inp: model.bijector.forward(inp.unsqueeze(0), context=ctx[:1])[0].squeeze(0),
+            z[0],
+        )
+        _, exact_ldj = torch.linalg.slogdet(jac)
+        assert torch.allclose(ldj_f[0], exact_ldj, atol=1e-10)
+
+
 if __name__ == "__main__":
     test_realfft_orthogonality_and_invertibility()
     test_fftflow_exact_jacobian_and_invertibility()
     test_conditional_fftflow_end_to_end()
-    print("All FFTFlow mathematical & Jacobian checks PASSED!")
+    test_rg_fftflow_and_fourier_flows_exact_jacobian()
+    print("All FFTFlow, RG-FFTFlow & FourierFlow mathematical & Jacobian checks PASSED!")
