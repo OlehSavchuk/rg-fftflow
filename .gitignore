@@ -2,6 +2,9 @@
 .env
 __pycache__/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 .pytest_cache/
 data/*.csv
 data/*.parquet

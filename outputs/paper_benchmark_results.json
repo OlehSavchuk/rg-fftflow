@@ -4,20 +4,20 @@
       "params": 5,
       "metrics": {
         "nll": {
-          "mean": -482.696,
+          "mean": -481.066,
           "std": 0.0
         },
         "term_crps": {
-          "mean": 636.135,
-          "std": 0.372
+          "mean": 614.259,
+          "std": 0.748
         },
         "range_crps": {
-          "mean": 567.054,
-          "std": 0.393
+          "mean": 556.228,
+          "std": 0.652
         },
         "ece_pct": {
           "mean": 9.391,
-          "std": 0.424
+          "std": 0.176
         }
       }
     },
@@ -25,20 +25,20 @@
       "params": 217544,
       "metrics": {
         "nll": {
-          "mean": -466.852,
-          "std": 0.143
+          "mean": -463.746,
+          "std": 0.134
         },
         "term_crps": {
-          "mean": 629.8,
-          "std": 2.01
+          "mean": 608.969,
+          "std": 0.346
         },
         "range_crps": {
-          "mean": 519.77,
-          "std": 5.782
+          "mean": 528.929,
+          "std": 4.655
         },
         "ece_pct": {
-          "mean": 3.288,
-          "std": 0.466
+          "mean": 3.075,
+          "std": 0.151
         }
       }
     },
@@ -50,16 +50,16 @@
           "std": null
         },
         "term_crps": {
-          "mean": 661.164,
-          "std": 2.216
+          "mean": 646.821,
+          "std": 5.076
         },
         "range_crps": {
-          "mean": 567.534,
-          "std": 2.572
+          "mean": 635.793,
+          "std": 5.858
         },
         "ece_pct": {
-          "mean": 6.088,
-          "std": 0.727
+          "mean": 7.626,
+          "std": 0.403
         }
       }
     },
@@ -67,20 +67,20 @@
       "params": 642945,
       "metrics": {
         "nll": {
-          "mean": -479.014,
-          "std": 0.029
+          "mean": -477.16,
+          "std": 0.183
         },
         "term_crps": {
-          "mean": 631.209,
-          "std": 2.109
+          "mean": 611.976,
+          "std": 3.397
         },
         "range_crps": {
-          "mean": 468.595,
-          "std": 5.914
+          "mean": 485.445,
+          "std": 3.792
         },
         "ece_pct": {
-          "mean": 3.531,
-          "std": 0.663
+          "mean": 3.744,
+          "std": 0.393
         }
       }
     },
@@ -88,20 +88,20 @@
       "params": 642945,
       "metrics": {
         "nll": {
-          "mean": -476.989,
-          "std": 0.193
+          "mean": -475.382,
+          "std": 0.189
         },
         "term_crps": {
-          "mean": 632.64,
-          "std": 6.712
+          "mean": 614.688,
+          "std": 8.468
         },
         "range_crps": {
-          "mean": 477.672,
-          "std": 5.234
+          "mean": 486.536,
+          "std": 6.215
         },
         "ece_pct": {
-          "mean": 4.125,
-          "std": 0.881
+          "mean": 4.353,
+          "std": 0.313
         }
       }
     },
@@ -109,20 +109,20 @@
       "params": 334459,
       "metrics": {
         "nll": {
-          "mean": -473.522,
-          "std": 0.155
+          "mean": -471.221,
+          "std": 0.168
         },
         "term_crps": {
-          "mean": 645.033,
-          "std": 6.724
+          "mean": 628.914,
+          "std": 7.728
         },
         "range_crps": {
-          "mean": 530.981,
-          "std": 18.31
+          "mean": 568.752,
+          "std": 13.59
         },
         "ece_pct": {
-          "mean": 3.896,
-          "std": 1.598
+          "mean": 4.84,
+          "std": 1.679
         }
       }
     },
@@ -130,20 +130,20 @@
       "params": 432999,
       "metrics": {
         "nll": {
-          "mean": -473.091,
-          "std": 0.175
+          "mean": -470.945,
+          "std": 0.249
         },
         "term_crps": {
-          "mean": 646.981,
-          "std": 5.028
+          "mean": 629.485,
+          "std": 9.787
         },
         "range_crps": {
-          "mean": 538.322,
-          "std": 15.375
+          "mean": 553.501,
+          "std": 26.789
         },
         "ece_pct": {
-          "mean": 4.155,
-          "std": 1.374
+          "mean": 4.033,
+          "std": 1.731
         }
       }
     }
@@ -153,20 +153,20 @@
       "params": 217544,
       "metrics": {
         "nll": {
-          "mean": 58.872,
-          "std": 0.046
+          "mean": 58.548,
+          "std": 0.052
         },
         "profile_crps": {
-          "mean": 0.341,
+          "mean": 0.335,
           "std": 0.0
         },
         "peak_crps": {
-          "mean": 0.357,
-          "std": 0.004
+          "mean": 0.342,
+          "std": 0.002
         },
         "ece_pct": {
-          "mean": 1.979,
-          "std": 0.655
+          "mean": 1.781,
+          "std": 0.244
         }
       }
     },
@@ -178,16 +178,16 @@
           "std": null
         },
         "profile_crps": {
-          "mean": 0.333,
+          "mean": 0.316,
           "std": 0.001
         },
         "peak_crps": {
-          "mean": 0.309,
-          "std": 0.001
+          "mean": 0.296,
+          "std": 0.002
         },
         "ece_pct": {
-          "mean": 6.697,
-          "std": 2.127
+          "mean": 6.499,
+          "std": 1.542
         }
       }
     },
@@ -195,20 +195,20 @@
       "params": 642945,
       "metrics": {
         "nll": {
-          "mean": 61.217,
-          "std": 0.074
+          "mean": 61.553,
+          "std": 0.112
         },
         "profile_crps": {
-          "mean": 0.335,
+          "mean": 0.32,
           "std": 0.001
         },
         "peak_crps": {
-          "mean": 0.305,
-          "std": 0.003
+          "mean": 0.297,
+          "std": 0.002
         },
         "ece_pct": {
-          "mean": 11.735,
-          "std": 0.807
+          "mean": 12.42,
+          "std": 0.938
         }
       }
     },
@@ -216,20 +216,20 @@
       "params": 642945,
       "metrics": {
         "nll": {
-          "mean": 59.149,
-          "std": 0.088
+          "mean": 59.092,
+          "std": 0.153
         },
         "profile_crps": {
-          "mean": 0.328,
-          "std": 0.0
-        },
-        "peak_crps": {
-          "mean": 0.327,
+          "mean": 0.321,
           "std": 0.002
         },
+        "peak_crps": {
+          "mean": 0.316,
+          "std": 0.007
+        },
         "ece_pct": {
-          "mean": 16.469,
-          "std": 0.373
+          "mean": 12.116,
+          "std": 5.79
         }
       }
     },
@@ -237,20 +237,20 @@
       "params": 334459,
       "metrics": {
         "nll": {
-          "mean": 59.309,
-          "std": 0.08
+          "mean": 59.181,
+          "std": 0.051
         },
         "profile_crps": {
-          "mean": 0.335,
-          "std": 0.002
+          "mean": 0.32,
+          "std": 0.001
         },
         "peak_crps": {
-          "mean": 0.296,
-          "std": 0.003
+          "mean": 0.289,
+          "std": 0.002
         },
         "ece_pct": {
-          "mean": 5.266,
-          "std": 2.242
+          "mean": 3.486,
+          "std": 1.853
         }
       }
     },
@@ -258,20 +258,20 @@
       "params": 432999,
       "metrics": {
         "nll": {
-          "mean": 59.261,
-          "std": 0.019
+          "mean": 59.022,
+          "std": 0.099
         },
         "profile_crps": {
-          "mean": 0.33,
+          "mean": 0.319,
           "std": 0.001
         },
         "peak_crps": {
-          "mean": 0.293,
+          "mean": 0.286,
           "std": 0.001
         },
         "ece_pct": {
-          "mean": 6.164,
-          "std": 1.015
+          "mean": 0.944,
+          "std": 0.12
         }
       }
     }

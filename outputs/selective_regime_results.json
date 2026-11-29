@@ -1,125 +1,125 @@
 {
   "6-Hour": {
     "timeframe": "6-Hour",
-    "oos_bars": 2487,
-    "oos_start": "2025-03-12",
-    "oos_end": "2026-11-24",
+    "oos_bars": 2486,
+    "oos_start": "2025-03-16",
+    "oos_end": "2026-11-28",
     "strategies": {
       "0. Buy & Hold BTC": {
-        "net_cum_pct": -28.13,
-        "gross_cum_pct": -28.13,
-        "net_sharpe": -0.47,
+        "net_cum_pct": -28.69,
+        "gross_cum_pct": -28.69,
+        "net_sharpe": -0.48,
         "max_dd_pct": -54.03,
         "time_in_mkt_pct": 100.0,
-        "active_win_rate_pct": 51.67,
+        "active_win_rate_pct": 51.65,
         "rebalances": 1
       },
       "1. Flow Always-In (Unfiltered)": {
-        "net_cum_pct": -1.5,
-        "gross_cum_pct": 26.16,
-        "net_sharpe": -0.05,
-        "max_dd_pct": -22.25,
+        "net_cum_pct": -16.37,
+        "gross_cum_pct": 6.21,
+        "net_sharpe": -0.67,
+        "max_dd_pct": -24.17,
         "time_in_mkt_pct": 100.0,
-        "active_win_rate_pct": 53.16,
-        "rebalances": 2251
+        "active_win_rate_pct": 52.9,
+        "rebalances": 2210
       },
       "2. Flow Only in Low Pred-Vol (<P40)": {
-        "net_cum_pct": -9.24,
-        "gross_cum_pct": 18.67,
-        "net_sharpe": -0.34,
-        "max_dd_pct": -17.64,
-        "time_in_mkt_pct": 34.3,
-        "active_win_rate_pct": 55.22,
-        "rebalances": 779
+        "net_cum_pct": -12.79,
+        "gross_cum_pct": 15.34,
+        "net_sharpe": -0.44,
+        "max_dd_pct": -25.66,
+        "time_in_mkt_pct": 33.5,
+        "active_win_rate_pct": 54.2,
+        "rebalances": 812
       },
       "3. Obvious Momentum Only (Cash in Chop)": {
-        "net_cum_pct": 11.06,
-        "gross_cum_pct": 14.85,
-        "net_sharpe": 0.34,
+        "net_cum_pct": 5.86,
+        "gross_cum_pct": 9.6,
+        "net_sharpe": 0.18,
         "max_dd_pct": -23.83,
-        "time_in_mkt_pct": 11.5,
-        "active_win_rate_pct": 44.91,
-        "rebalances": 112
+        "time_in_mkt_pct": 11.4,
+        "active_win_rate_pct": 44.01,
+        "rebalances": 116
       },
       "4. Obvious Mom + Flow Low-Vol Gate & Sizing": {
-        "net_cum_pct": 12.22,
-        "gross_cum_pct": 15.76,
-        "net_sharpe": 0.7,
-        "max_dd_pct": -7.81,
+        "net_cum_pct": 9.79,
+        "gross_cum_pct": 13.27,
+        "net_sharpe": 0.54,
+        "max_dd_pct": -10.61,
         "time_in_mkt_pct": 6.8,
-        "active_win_rate_pct": 49.11,
-        "rebalances": 146
+        "active_win_rate_pct": 46.47,
+        "rebalances": 142
       },
       "5. Obvious Mom + Flow Drift Agreement + Vol Gate": {
-        "net_cum_pct": 3.15,
-        "gross_cum_pct": 5.68,
-        "net_sharpe": 0.28,
-        "max_dd_pct": -9.26,
-        "time_in_mkt_pct": 3.9,
-        "active_win_rate_pct": 51.04,
-        "rebalances": 98
+        "net_cum_pct": -2.82,
+        "gross_cum_pct": -0.4,
+        "net_sharpe": -0.23,
+        "max_dd_pct": -7.19,
+        "time_in_mkt_pct": 3.3,
+        "active_win_rate_pct": 40.74,
+        "rebalances": 97
       }
     }
   },
   "2-Hour": {
     "timeframe": "2-Hour",
     "oos_bars": 7500,
-    "oos_start": "2025-03-09",
-    "oos_end": "2026-11-23",
+    "oos_start": "2025-03-13",
+    "oos_end": "2026-11-28",
     "strategies": {
       "0. Buy & Hold BTC": {
-        "net_cum_pct": -29.11,
-        "gross_cum_pct": -29.11,
-        "net_sharpe": -0.48,
+        "net_cum_pct": -28.5,
+        "gross_cum_pct": -28.5,
+        "net_sharpe": -0.47,
         "max_dd_pct": -55.42,
         "time_in_mkt_pct": 100.0,
-        "active_win_rate_pct": 50.48,
+        "active_win_rate_pct": 50.47,
         "rebalances": 1
       },
       "1. Flow Always-In (Unfiltered)": {
-        "net_cum_pct": -25.68,
-        "gross_cum_pct": 31.73,
-        "net_sharpe": -1.24,
-        "max_dd_pct": -35.1,
-        "time_in_mkt_pct": 100.0,
-        "active_win_rate_pct": 51.86,
-        "rebalances": 6523
+        "net_cum_pct": -36.61,
+        "gross_cum_pct": 5.17,
+        "net_sharpe": -2.19,
+        "max_dd_pct": -39.77,
+        "time_in_mkt_pct": 99.9,
+        "active_win_rate_pct": 51.87,
+        "rebalances": 6400
       },
       "2. Flow Only in Low Pred-Vol (<P40)": {
-        "net_cum_pct": -41.68,
-        "gross_cum_pct": 25.41,
-        "net_sharpe": -2.01,
-        "max_dd_pct": -45.24,
-        "time_in_mkt_pct": 31.7,
-        "active_win_rate_pct": 53.74,
-        "rebalances": 2246
+        "net_cum_pct": -53.46,
+        "gross_cum_pct": -5.95,
+        "net_sharpe": -3.05,
+        "max_dd_pct": -54.78,
+        "time_in_mkt_pct": 28.1,
+        "active_win_rate_pct": 53.47,
+        "rebalances": 2128
       },
       "3. Obvious Momentum Only (Cash in Chop)": {
-        "net_cum_pct": 33.33,
-        "gross_cum_pct": 44.75,
-        "net_sharpe": 0.96,
-        "max_dd_pct": -14.97,
+        "net_cum_pct": 34.98,
+        "gross_cum_pct": 46.46,
+        "net_sharpe": 1.0,
+        "max_dd_pct": -14.95,
         "time_in_mkt_pct": 8.9,
-        "active_win_rate_pct": 48.95,
-        "rebalances": 274
+        "active_win_rate_pct": 49.02,
+        "rebalances": 272
       },
       "4. Obvious Mom + Flow Low-Vol Gate & Sizing": {
-        "net_cum_pct": 8.87,
-        "gross_cum_pct": 15.62,
-        "net_sharpe": 0.67,
-        "max_dd_pct": -8.38,
-        "time_in_mkt_pct": 4.2,
-        "active_win_rate_pct": 46.98,
-        "rebalances": 294
+        "net_cum_pct": 5.93,
+        "gross_cum_pct": 12.42,
+        "net_sharpe": 0.44,
+        "max_dd_pct": -11.94,
+        "time_in_mkt_pct": 4.3,
+        "active_win_rate_pct": 45.0,
+        "rebalances": 277
       },
       "5. Obvious Mom + Flow Drift Agreement + Vol Gate": {
-        "net_cum_pct": 0.48,
-        "gross_cum_pct": 4.02,
-        "net_sharpe": 0.06,
-        "max_dd_pct": -5.1,
-        "time_in_mkt_pct": 1.3,
-        "active_win_rate_pct": 44.9,
-        "rebalances": 136
+        "net_cum_pct": -10.29,
+        "gross_cum_pct": -7.62,
+        "net_sharpe": -2.29,
+        "max_dd_pct": -11.68,
+        "time_in_mkt_pct": 1.0,
+        "active_win_rate_pct": 32.88,
+        "rebalances": 110
       }
     }
   }

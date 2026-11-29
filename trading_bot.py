@@ -168,8 +168,9 @@ def compute_live_signal(
     model: ConditionalFFTFlow,
     ckpt_meta: Dict,
     spot_mid: float,
+    sizing: str = "binary",
     long_only: bool = False,
-    max_leverage: float = 1.25,
+    max_leverage: float = 1.0,
     device: Optional[torch.device] = None,
 ) -> SignalDecision:
     if device is None:
@@ -212,16 +213,32 @@ def compute_live_signal(
         if not vol_gate:
             raw_w = 0.0
             reason = f"FFTFlow Vol Gate tripped ({pred_std*1e4:.1f} > P70 {p70_vol*1e4:.1f} bps) -> Cash"
+        elif sizing == "binary":
+            sz = min(1.00, max_leverage)
+            raw_w = mom_dir * sz
+            reason = f"6h Momentum ({'LONG' if mom_dir > 0 else 'SHORT'}) + Vol Gate + Binary ({sz:.2f}x)"
         else:
             sz = float(np.clip(p40_vol / pred_std, 0.30, min(1.00, max_leverage)))
             raw_w = mom_dir * sz
             reason = f"6h Momentum ({'LONG' if mom_dir > 0 else 'SHORT'}) + FFTFlow Vol-Sized ({sz:.2f}x)"
     else:
-        # 2h Setup #1: Smooth inverse-volatility sizing without hard breakout cap
         vol_gate = True
-        sz = float(np.clip(p40_vol / pred_std, 0.35, max_leverage))
-        raw_w = mom_dir * sz
-        reason = f"2h Momentum ({'LONG' if mom_dir > 0 else 'SHORT'}) + Smooth FFTFlow Sizing ({sz:.2f}x)"
+        dir_lbl = "LONG" if mom_dir > 0 else "SHORT"
+        if sizing == "binary":
+            # 2h Max-Return Mode: 1.0x entry-locked Long/Short Perps (+34.98% OOS Net, Sharpe 1.00)
+            sz = float(max_leverage)
+            raw_w = mom_dir * sz
+            reason = f"2h Momentum ({dir_lbl}) + Entry-Locked Binary ({sz:.2f}x)"
+        elif sizing == "entry_flow":
+            # 2h Max-Sharpe Mode: Entry-locked FFTFlow inverse-vol sizing (+27.95% OOS Net, Sharpe 1.20, -9.72% DD)
+            sz = float(np.clip(p40_vol / pred_std, 0.50, max_leverage))
+            raw_w = mom_dir * sz
+            reason = f"2h Momentum ({dir_lbl}) + Entry-Locked FFTFlow Sizing ({sz:.2f}x)"
+        else:
+            # 2h Continuous Smooth FFTFlow Sizing
+            sz = float(np.clip(p40_vol / pred_std, 0.35, max_leverage))
+            raw_w = mom_dir * sz
+            reason = f"2h Momentum ({dir_lbl}) + Smooth FFTFlow Sizing ({sz:.2f}x)"
 
     target_w = max(0.0, raw_w) if long_only else raw_w
     if long_only and raw_w < 0.0:
@@ -266,6 +283,7 @@ class PaperBroker:
         fee_bps: float = 3.0,
         max_drawdown_pct: float = 15.0,
         min_rebalance_delta: float = 0.08,
+        lock_entry_size: bool = True,
     ) -> None:
         self.state_dir = state_dir
         self.state_dir.mkdir(parents=True, exist_ok=True)
@@ -275,6 +293,7 @@ class PaperBroker:
         self.fee_bps = fee_bps
         self.max_drawdown_pct = max_drawdown_pct
         self.min_rebalance_delta = min_rebalance_delta
+        self.lock_entry_size = lock_entry_size
 
         if self.state_file.exists():
             self.state = json.loads(self.state_file.read_text())
@@ -320,9 +339,13 @@ class PaperBroker:
         delta_w = target_w - cur_w
 
         action_msg = "HOLD (no rebalance needed)"
+        same_dir_open = (cur_w * target_w > 0.0) and (abs(cur_w) > 0.05)
         if self.state["halted_kill_switch"] and abs(cur_w) > 1e-4:
             action_msg = f"KILL-SWITCH FLATTEN (Drawdown {dd_pct:.2f}% <= -{self.max_drawdown_pct}%)"
-        elif abs(delta_w) >= self.min_rebalance_delta or (target_w == 0.0 and abs(cur_w) > 1e-4):
+        elif self.lock_entry_size and same_dir_open and not self.state["halted_kill_switch"]:
+            self.state["stop_price_usd"] = decision.stop_price_usd
+            action_msg = f"HOLD (entry position locked @ {cur_w:+.2f}x, stop updated)"
+        elif abs(delta_w) >= self.min_rebalance_delta or (target_w == 0.0 and abs(cur_w) > 1e-4) or (cur_w * target_w < 0.0):
             target_notional = eq * target_w
             target_qty = target_notional / mid
             delta_qty = target_qty - float(self.state["btc_qty"])
@@ -400,11 +423,12 @@ class LiveCCXTBroker:
 
     def __init__(
         self,
-        symbol: str = "BTC/USD",
+        symbol: str = "BTC/USDC:USDC",
         max_notional_usd: float = 500.0,
         min_rebalance_delta: float = 0.10,
         order_type: str = "limit",
         dry_run: bool = False,
+        lock_entry_size: bool = True,
     ) -> None:
         try:
             import ccxt  # type: ignore
@@ -429,6 +453,7 @@ class LiveCCXTBroker:
         self.min_rebalance_delta = min_rebalance_delta
         self.order_type = order_type
         self.dry_run = dry_run
+        self.lock_entry_size = lock_entry_size
 
     def execute_decision(self, decision: SignalDecision, bid: float, ask: float) -> str:
         mid = 0.5 * (bid + ask)
@@ -456,6 +481,13 @@ class LiveCCXTBroker:
         effective_cap = min(acct_equity, self.max_notional_usd)
         target_btc = (effective_cap * decision.target_weight) / mid
         delta_btc = target_btc - cur_btc
+
+        same_dir_open = (cur_btc * decision.target_weight > 0.0) and (abs(cur_btc * mid) >= 15.0)
+        if self.lock_entry_size and same_dir_open:
+            return (
+                f"LIVE HOLD — ENTRY LOCKED (Equity=${acct_equity:,.2f}, Pos={cur_btc:+.6f} BTC, "
+                f"Stop=${decision.stop_price_usd:,.2f})"
+            )
 
         if abs(delta_btc * mid) < max(15.0, effective_cap * self.min_rebalance_delta):
             return (
@@ -525,11 +557,18 @@ def print_status_card(dec: SignalDecision, action_msg: str, paper_broker: Option
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Multi-Scale Momentum + FFTFlow Risk Execution Bot.")
-    parser.add_argument("--timeframe", choices=["2h", "6h"], default="2h", help="2h (max Sharpe) or 6h (min DD).")
+    parser.add_argument("--timeframe", choices=["2h", "6h"], default="2h", help="2h (max return/Sharpe) or 6h (vol-gated).")
+    parser.add_argument(
+        "--sizing",
+        choices=["binary", "entry_flow", "smooth_flow"],
+        default="binary",
+        help="Position sizing: 'binary' (default: 1.0x entry-locked max return, +35.0%% OOS), 'entry_flow' (entry-locked FFTFlow sizing, Sharpe 1.20), or 'smooth_flow'.",
+    )
+    parser.add_argument("--max-leverage", type=float, default=1.0, help="Target/max leverage cap (default 1.0x for Perps).")
     parser.add_argument("--mode", choices=["paper", "live"], default="paper")
     parser.add_argument("--confirm-live", action="store_true", help="Required safety flag for real orders in --mode live.")
     parser.add_argument("--dry-run-live", action="store_true", help="Verify real API keys & balance without placing orders.")
-    parser.add_argument("--symbol", type=str, default="BTC/USD", help="CCXT pair (e.g. BTC/USD spot or BTC/USDC:USDC perps).")
+    parser.add_argument("--symbol", type=str, default="BTC/USDC:USDC", help="CCXT pair (default BTC/USDC:USDC perps, or BTC/USD spot with --long-only).")
     parser.add_argument("--order-type", choices=["limit", "market"], default="limit", help="Limit at BBO (lower fees) vs market.")
     parser.add_argument("--long-only", action="store_true", help="Spot mode (clamps short signals to full cash).")
     parser.add_argument("--capital-usd", type=float, default=10000.0, help="Initial paper portfolio USD.")
@@ -551,6 +590,7 @@ def main() -> None:
     ckpt_path = root / "checkpoints" / f"btc_{args.timeframe}_fftflow.pt"
     model, ckpt_meta = load_strategy_model(ckpt_path, device=device)
 
+    lock_entry = args.sizing in ("binary", "entry_flow")
     paper_broker = (
         PaperBroker(
             state_dir=root / "bot_state",
@@ -558,6 +598,7 @@ def main() -> None:
             initial_capital_usd=args.capital_usd,
             fee_bps=args.fee_bps,
             max_drawdown_pct=args.max_drawdown_pct,
+            lock_entry_size=lock_entry,
         )
         if args.mode == "paper"
         else None
@@ -568,6 +609,7 @@ def main() -> None:
             max_notional_usd=args.max_notional_usd,
             order_type=args.order_type,
             dry_run=args.dry_run_live,
+            lock_entry_size=lock_entry,
         )
         if args.mode == "live"
         else None
@@ -593,14 +635,16 @@ def main() -> None:
 
         mid = 0.5 * (bid + ask)
         df_tf = resample_completed_bars(df_1h, args.timeframe)
+        eff_lev = min(1.0, args.max_leverage) if args.long_only else args.max_leverage
         decision = compute_live_signal(
             df_tf=df_tf,
             timeframe=args.timeframe,
             model=model,
             ckpt_meta=ckpt_meta,
             spot_mid=mid,
+            sizing=args.sizing,
             long_only=args.long_only,
-            max_leverage=1.0 if args.long_only else 1.25,
+            max_leverage=eff_lev,
             device=device,
         )
 
