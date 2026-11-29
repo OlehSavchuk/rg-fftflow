@@ -1,0 +1,266 @@
+{
+  "oos_start": "2025-03-13",
+  "oos_end": "2026-11-28",
+  "oos_bars": 7500,
+  "span_years": 1.711,
+  "strategies_3bps": {
+    "Buy & Hold BTC": {
+      "net_cum_pct": -28.5,
+      "cagr_pct": -17.81,
+      "gross_cum_pct": -28.5,
+      "net_sharpe": -0.47,
+      "calmar": -0.32,
+      "max_dd_pct": -55.42,
+      "time_in_mkt_pct": 100.0,
+      "rebalances": 1
+    },
+    "Unfiltered Flow Mean (Always-In)": {
+      "net_cum_pct": -36.61,
+      "cagr_pct": -23.39,
+      "gross_cum_pct": 5.17,
+      "net_sharpe": -2.19,
+      "calmar": -0.59,
+      "max_dd_pct": -39.77,
+      "time_in_mkt_pct": 99.9,
+      "rebalances": 6401
+    },
+    "Momentum Fixed 1.0x (No Vol Model)": {
+      "net_cum_pct": 34.98,
+      "cagr_pct": 19.16,
+      "gross_cum_pct": 46.46,
+      "net_sharpe": 1.0,
+      "calmar": 1.28,
+      "max_dd_pct": -14.95,
+      "time_in_mkt_pct": 8.9,
+      "rebalances": 272
+    },
+    "Mom + Rolling-Vol Sizing (No ML)": {
+      "net_cum_pct": 31.32,
+      "cagr_pct": 17.26,
+      "gross_cum_pct": 40.95,
+      "net_sharpe": 1.13,
+      "calmar": 1.45,
+      "max_dd_pct": -11.89,
+      "time_in_mkt_pct": 8.9,
+      "rebalances": 272
+    },
+    "Mom + Cond. FFT-Flow Sizing (Ours)": {
+      "net_cum_pct": 27.95,
+      "cagr_pct": 15.5,
+      "gross_cum_pct": 35.95,
+      "net_sharpe": 1.2,
+      "calmar": 1.59,
+      "max_dd_pct": -9.72,
+      "time_in_mkt_pct": 8.9,
+      "rebalances": 272
+    },
+    "Mom + TF-RG-FFTFlow Sizing (Ours)": {
+      "net_cum_pct": 28.35,
+      "cagr_pct": 15.7,
+      "gross_cum_pct": 36.39,
+      "net_sharpe": 1.2,
+      "calmar": 1.6,
+      "max_dd_pct": -9.83,
+      "time_in_mkt_pct": 8.9,
+      "rebalances": 272
+    },
+    "Long-Only Spot + Flow Sizing (1.0x)": {
+      "net_cum_pct": 7.94,
+      "cagr_pct": 4.57,
+      "gross_cum_pct": 11.58,
+      "net_sharpe": 0.6,
+      "calmar": 0.48,
+      "max_dd_pct": -9.5,
+      "time_in_mkt_pct": 4.0,
+      "rebalances": 128
+    }
+  },
+  "fee_sensitivity": {
+    "Momentum Fixed 1.0x (No Vol Model)": {
+      "0bps": {
+        "net_cum_pct": 46.46,
+        "cagr_pct": 24.99,
+        "gross_cum_pct": 46.46,
+        "net_sharpe": 1.27,
+        "calmar": 1.85,
+        "max_dd_pct": -13.49,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "3bps": {
+        "net_cum_pct": 34.98,
+        "cagr_pct": 19.16,
+        "gross_cum_pct": 46.46,
+        "net_sharpe": 1.0,
+        "calmar": 1.28,
+        "max_dd_pct": -14.95,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "5bps": {
+        "net_cum_pct": 27.84,
+        "cagr_pct": 15.44,
+        "gross_cum_pct": 46.46,
+        "net_sharpe": 0.82,
+        "calmar": 0.97,
+        "max_dd_pct": -15.92,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "10bps": {
+        "net_cum_pct": 11.58,
+        "cagr_pct": 6.61,
+        "gross_cum_pct": 46.46,
+        "net_sharpe": 0.37,
+        "calmar": 0.31,
+        "max_dd_pct": -21.22,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "25bps": {
+        "net_cum_pct": -25.8,
+        "cagr_pct": -16.01,
+        "gross_cum_pct": 46.46,
+        "net_sharpe": -0.98,
+        "calmar": -0.38,
+        "max_dd_pct": -42.6,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "40bps": {
+        "net_cum_pct": -50.66,
+        "cagr_pct": -33.83,
+        "gross_cum_pct": 46.46,
+        "net_sharpe": -2.28,
+        "calmar": -0.58,
+        "max_dd_pct": -58.2,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      }
+    },
+    "Mom + Cond. FFT-Flow Sizing (Ours)": {
+      "0bps": {
+        "net_cum_pct": 35.95,
+        "cagr_pct": 19.66,
+        "gross_cum_pct": 35.95,
+        "net_sharpe": 1.49,
+        "calmar": 2.29,
+        "max_dd_pct": -8.58,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "3bps": {
+        "net_cum_pct": 27.95,
+        "cagr_pct": 15.5,
+        "gross_cum_pct": 35.95,
+        "net_sharpe": 1.2,
+        "calmar": 1.59,
+        "max_dd_pct": -9.72,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "5bps": {
+        "net_cum_pct": 22.88,
+        "cagr_pct": 12.8,
+        "gross_cum_pct": 35.95,
+        "net_sharpe": 1.0,
+        "calmar": 1.06,
+        "max_dd_pct": -12.08,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "10bps": {
+        "net_cum_pct": 11.06,
+        "cagr_pct": 6.32,
+        "gross_cum_pct": 35.95,
+        "net_sharpe": 0.51,
+        "calmar": 0.34,
+        "max_dd_pct": -18.74,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "25bps": {
+        "net_cum_pct": -18.0,
+        "cagr_pct": -10.95,
+        "gross_cum_pct": 35.95,
+        "net_sharpe": -0.95,
+        "calmar": -0.31,
+        "max_dd_pct": -35.85,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "40bps": {
+        "net_cum_pct": -39.45,
+        "cagr_pct": -25.42,
+        "gross_cum_pct": 35.95,
+        "net_sharpe": -2.33,
+        "calmar": -0.51,
+        "max_dd_pct": -49.39,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      }
+    },
+    "Mom + TF-RG-FFTFlow Sizing (Ours)": {
+      "0bps": {
+        "net_cum_pct": 36.39,
+        "cagr_pct": 19.89,
+        "gross_cum_pct": 36.39,
+        "net_sharpe": 1.5,
+        "calmar": 2.3,
+        "max_dd_pct": -8.66,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "3bps": {
+        "net_cum_pct": 28.35,
+        "cagr_pct": 15.7,
+        "gross_cum_pct": 36.39,
+        "net_sharpe": 1.2,
+        "calmar": 1.6,
+        "max_dd_pct": -9.83,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "5bps": {
+        "net_cum_pct": 23.25,
+        "cagr_pct": 13.0,
+        "gross_cum_pct": 36.39,
+        "net_sharpe": 1.01,
+        "calmar": 1.04,
+        "max_dd_pct": -12.45,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "10bps": {
+        "net_cum_pct": 11.37,
+        "cagr_pct": 6.5,
+        "gross_cum_pct": 36.39,
+        "net_sharpe": 0.52,
+        "calmar": 0.34,
+        "max_dd_pct": -19.13,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "25bps": {
+        "net_cum_pct": -17.82,
+        "cagr_pct": -10.84,
+        "gross_cum_pct": 36.39,
+        "net_sharpe": -0.93,
+        "calmar": -0.3,
+        "max_dd_pct": -36.26,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      },
+      "40bps": {
+        "net_cum_pct": -39.36,
+        "cagr_pct": -25.35,
+        "gross_cum_pct": 36.39,
+        "net_sharpe": -2.3,
+        "calmar": -0.51,
+        "max_dd_pct": -49.8,
+        "time_in_mkt_pct": 8.9,
+        "rebalances": 272
+      }
+    }
+  }
+}

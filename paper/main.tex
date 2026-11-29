@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.95in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -7,7 +7,7 @@
 
 \newtheorem{proposition}{Proposition}
 
-\title{\textbf{Renormalization-Group Spectral Normalizing Flows for\\Long-Horizon Intraday Market Distributions}}
+\title{\textbf{Renormalization-Group Spectral Normalizing Flows for\\Intraday Market Distributions and Volatility-Managed Execution}}
 \author{Oleh Savchuk}
 \date{November 2026}
 
@@ -15,13 +15,13 @@
 \maketitle
 
 \begin{abstract}
-Explicit-likelihood generative models such as Fourier Flows map time series into the frequency domain via the Discrete Fourier Transform (DFT), yet existing formulations rely on unconditional Gaussian bases, repeated per-layer transforms, and uniform parameter allocation across noisy high-frequency bins. Motivated by Euclidean lattice field theory and Wilsonian renormalization group (RG) scale separation, we introduce \textbf{RG-FFTFlow} and its time-frequency extension \textbf{TF-RG-FFTFlow}: conditional, heteroskedastic, heavy-tailed normalizing flows wrapped inside a single exact isometric Real Fast Fourier Transform (\texttt{RealFFT}) sandwich. By partitioning spectral trajectories into low-frequency \emph{Infrared (IR)} diurnal harmonics and high-frequency \emph{Ultraviolet (UV)} microstructure fluctuations coupled via an explicit spectral-energy cascade ($u_{\mathrm{IR}}^2 \to s_{\mathrm{UV}}, t_{\mathrm{UV}}$), our framework achieves exact single-pass log-likelihoods with $33\%$--$48\%$ fewer parameters than dense coupling flows. Across multi-seed out-of-sample experiments on $30{,}192$ five-minute \texttt{BTC-USD} candles ($24\text{h} \to 8\text{h}$, $H=96$ steps), we uncover a fundamental \emph{time-frequency representation duality}: (i) on localized, heavy-tailed return trajectories, heteroskedastic Student-$t$ spectral flows improve joint log-likelihood by $+10.1\text{ nats}$ over ICLR 2021 Fourier Flows and reduce 8-hour excursion CRPS by $\$42$--$\$90$ over Fourier Flows, Conditional Flow Matching, and $\mathrm{GARCH}(1,1)\text{-}t$, while favoring local time-domain coupling for impulse localization; (ii) on cyclical 24-hour log-volatility profiles, spectral flows decisively outperform time-domain RealNVP by $+1.91$ to $+2.07\text{ nats}$ ($>20\sigma$), with \textbf{TF-RG-FFTFlow} achieving the lowest peak volatility spike CRPS ($0.293 \pm 0.001$, an $18.0\%$ error reduction over Fourier Flows) and $2\times$--$3\times$ lower calibration error than dense flows.
+Explicit-likelihood generative models such as Fourier Flows map time series into the frequency domain via the Discrete Fourier Transform (DFT), yet existing formulations rely on unconditional Gaussian bases, repeated per-layer transforms, and uniform parameter allocation across noisy high-frequency bins. Motivated by Euclidean lattice field theory and Wilsonian renormalization group (RG) scale separation, we introduce \textbf{RG-FFTFlow} and its time-frequency extension \textbf{TF-RG-FFTFlow}: conditional, heteroskedastic, heavy-tailed normalizing flows wrapped inside a single exact isometric Real Fast Fourier Transform (\texttt{RealFFT}) sandwich. By partitioning spectral trajectories into low-frequency \emph{Infrared (IR)} diurnal harmonics and high-frequency \emph{Ultraviolet (UV)} microstructure fluctuations coupled via an explicit spectral-energy cascade ($u_{\mathrm{IR}}^2 \to s_{\mathrm{UV}}, t_{\mathrm{UV}}$), our framework achieves exact single-pass log-likelihoods with $33\%$--$48\%$ fewer parameters than dense coupling flows. Across multi-seed out-of-sample experiments on $30{,}192$ five-minute \texttt{BTC-USD} candles ($24\text{h} \to 8\text{h}$, $H=96$ steps), we uncover a fundamental \emph{time-frequency representation duality}: (i) on localized, heavy-tailed return trajectories, heteroskedastic Student-$t$ spectral flows improve joint log-likelihood by $+11.6\text{ nats}$ over ICLR 2021 Fourier Flows and reduce 8-hour excursion CRPS by $\$42$--$\$149$ over Fourier Flows, Conditional Flow Matching, and $\mathrm{GARCH}(1,1)\text{-}t$; (ii) on cyclical 24-hour log-volatility profiles, spectral flows outperform time-domain RealNVP by $+2.37$ to $+3.01\text{ nats}$ ($>21\sigma$), with \textbf{TF-RG-FFTFlow} achieving the best peak volatility spike CRPS ($0.286 \pm 0.001$, a $16.4\%$ error reduction over Fourier Flows) and calibration ECE ($0.94\% \pm 0.12\%$ vs.\ $12.1\%$--$12.4\%$ for dense flows). Finally, in a $1.71$-year expanding walk-forward execution study ($7{,}500$ two-hour bars net of $3\text{ bps/leg}$ fees, during which Buy \& Hold lost $-28.5\%$ with $-55.4\%$ maximum drawdown), using \textbf{TF-RG-FFTFlow} forward volatility quantiles to size a sparse multi-scale momentum strategy increases net Sharpe from $1.00$ to $1.20$, lifts Calmar ratio from $1.28$ to $1.60$, and cuts maximum drawdown by $34\%$ ($-14.95\%$ to $-9.83\%$), outperforming both fixed unit sizing and classical rolling-volatility scaling.
 \end{abstract}
 
 \section{Introduction}
-Probabilistic multi-step forecasting of high-frequency financial markets requires modeling two competing phenomena simultaneously: (1) smooth, periodic diurnal cycles driven by overlapping Asian, European, and North American trading sessions~\cite{andersen2001distribution}, and (2) abrupt, heavy-tailed volatility cascades localized in time~\cite{bollerslev1987conditionally}. Standard parametric forecasters assume conditionally independent step marginals, severely underestimating multi-step path excursions and barrier risks.
+Probabilistic multi-step forecasting of high-frequency financial markets requires modeling two competing phenomena simultaneously: (1) smooth, periodic diurnal cycles driven by overlapping Asian, European, and North American trading sessions~\cite{andersen2001distribution}, and (2) abrupt, heavy-tailed volatility cascades localized in time~\cite{bollerslev1987conditionally}. Standard parametric forecasters assume conditionally independent step marginals, underestimating multi-step path excursions and barrier risks.
 
-Normalizing flows~\cite{dinh2017density} offer exact joint likelihoods and single-pass sampling. In particular, \emph{Fourier Flows}~\cite{alaa2021fourier} demonstrated that applying affine coupling filters in the DFT domain enables global sequence mixing in $\mathcal{O}(H \log H)$ time. Independently, spectral normalizing flows emerged in lattice field theory~\cite{albergo2019flow} to diagonalize stiff kinetic operators on periodic Euclidean lattices. However, directly deploying existing Fourier flows to intraday financial trajectories exposes three limitations:
+Normalizing flows~\cite{dinh2017density} offer exact joint likelihoods and single-pass sampling. In particular, \emph{Fourier Flows}~\cite{alaa2021fourier} demonstrated that applying affine coupling filters in the DFT domain enables global sequence mixing in $\mathcal{O}(H \log H)$ time, paralleling spectral normalizing flows in Euclidean lattice field theory~\cite{albergo2019flow}. However, deploying existing Fourier flows to intraday financial trajectories exposes three limitations:
 \begin{enumerate}
     \item \textbf{Tail and Heteroskedasticity Mismatch:} Isotropic Gaussian latent bases and static scaling fail under fat-tailed crypto/equity jumps and shifting volatility regimes.
     \item \textbf{UV Overparameterization:} Dense coupling networks treat all $H$ Fourier modes equally, wasting capacity memorizing noisy high-frequency phase fluctuations on finite historical samples.
@@ -29,9 +29,10 @@ Normalizing flows~\cite{dinh2017density} offer exact joint likelihoods and singl
 \end{enumerate}
 
 \paragraph{Contributions.}
-(1) We formulate an \emph{exact isometric} $\mathrm{RealFFT}$ bijector ($\det J = \pm 1$, $\log|\det J| \equiv 0$) inside a single spectral sandwich paired with volatility-anchored conditional affine heads and a learnable Student-$t$ base distribution.
+(1) We formulate an \emph{exact isometric} $\mathrm{RealFFT}$ bijector ($\det J = \pm 1$, $\log|\det J| \equiv 0$) inside a single spectral sandwich paired with volatility-anchored conditional affine heads and a learnable Student-$t_\nu$ base distribution.
 (2) Inspired by Wilsonian renormalization~\cite{wilson1971renormalization}, we propose \textbf{RG-FFTFlow} and \textbf{TF-RG-FFTFlow}, separating low-frequency IR session modes from high-frequency UV modes via an exact block-triangular spectral-energy cascade ($u_{\mathrm{IR}}^2 \to \text{UV}$) plus interleaved local time coupling.
-(3) Through controlled 3-seed benchmarks against $\mathrm{GARCH}(1,1)\text{-}t$, ICLR 2021 Fourier Flows, Optimal-Transport Conditional Flow Matching (\texttt{CFM-TS})~\cite{lipman2023flow}, and dense time-domain RealNVP, we establish clear empirical conditions under which spectral renormalization outperforms time-domain and ODE flows.
+(3) Through controlled 3-seed benchmarks against $\mathrm{GARCH}(1,1)\text{-}t$, ICLR 2021 Fourier Flows, Optimal-Transport Conditional Flow Matching (\texttt{CFM-TS})~\cite{lipman2023flow}, and dense time-domain RealNVP, we establish the statistical conditions under which spectral renormalization outperforms time-domain and ODE flows.
+(4) We evaluate out-of-sample \emph{economic utility} across a $4$-fold, $1.71$-year walk-forward backtest under realistic transaction costs, demonstrating that separating regime-selective momentum~\cite{moskowitz2012time} from entry-locked spectral flow volatility sizing~\cite{moreira2017volatility} yields substantial improvements in risk-adjusted return and tail drawdown over both unscaled and backward-looking volatility-managed baselines.
 
 \section{Methodology}
 
@@ -78,7 +79,7 @@ The composite transformation $z \mapsto (\tilde{u}_{\mathrm{IR}}, \tilde{u}_{\ma
 
 To resolve localized time-domain impulses alongside global spectral cycles, \textbf{TF-RG-FFTFlow} appends $L_{\mathrm{time}}$ interleaved even-odd time-domain RealNVP layers after $\mathcal{F}_{\mathrm{iso}}^{-1}$, using a unit-variance Student-$t_\nu$ base ($\nu > 2$ learned via MLE).
 
-\section{Experiments}
+\section{Probabilistic Trajectory Benchmarks}
 \paragraph{Dataset and Protocol.}
 We collect $30{,}192$ continuous 5-minute \texttt{BTC-USD} candles from August to November 2026 ($L=288$ bars $=24\text{h}$ lookback; $H=96$ bars $=8\text{h}$ forecast horizon), partitioned strictly chronologically into Train ($72\%$), Validation ($13\%$), and Out-of-Sample Test ($15\%$) with a $96$-bar embargo gap to eliminate target overlap. Every neural model is trained across $3$ random seeds ($\{42, 43, 44\}$) using AdamW and cosine annealing, evaluated via joint Negative Log-Likelihood (NLL), Continuous Ranked Probability Score (CRPS)~\cite{gneiting2007strictly}, and quantile Expected Calibration Error (ECE across $50\%, 80\%, 90\%$ bands).
 
@@ -92,14 +93,14 @@ We collect $30{,}192$ continuous 5-minute \texttt{BTC-USD} candles from August t
 \toprule
 \textbf{Model} & \textbf{Params} & \textbf{Joint NLL ($\downarrow$)} & \textbf{Term CRPS ($\downarrow$)} & \textbf{Range CRPS ($\downarrow$)} & \textbf{Calib ECE ($\downarrow$)} \\
 \midrule
-$\mathrm{GARCH}(1,1)\text{-Student-}t$ & $5$ & $\mathbf{-482.70 \pm 0.00}$ & $\$636.14 \pm 0.37$ & $\$567.05 \pm 0.39$ & $9.39\% \pm 0.42\%$ \\
-Fourier Flows (ICLR 2021) & $218\text{k}$ & $-466.85 \pm 0.14$ & $\mathbf{\$629.80 \pm 2.01}$ & $\$519.77 \pm 5.78$ & $\mathbf{3.29\% \pm 0.47\%}$ \\
-CFM-TS (Flow Matching ODE) & $267\text{k}$ & --- & $\$661.16 \pm 2.22$ & $\$567.53 \pm 2.57$ & $6.09\% \pm 0.73\%$ \\
-Time-Domain RealNVP (No FFT) & $643\text{k}$ & $-479.01 \pm 0.03$ & $\$631.21 \pm 2.11$ & $\mathbf{\$468.60 \pm 5.91}$ & $3.53\% \pm 0.66\%$ \\
+$\mathrm{GARCH}(1,1)\text{-Student-}t$ & $5$ & $\mathbf{-481.07 \pm 0.00}$ & $\$614.26 \pm 0.75$ & $\$556.23 \pm 0.65$ & $9.39\% \pm 0.18\%$ \\
+Fourier Flows (ICLR 2021) & $218\text{k}$ & $-463.75 \pm 0.13$ & $\mathbf{\$608.97 \pm 0.35}$ & $\$528.93 \pm 4.66$ & $\mathbf{3.08\% \pm 0.15\%}$ \\
+CFM-TS (Flow Matching ODE) & $267\text{k}$ & --- & $\$646.82 \pm 5.08$ & $\$635.79 \pm 5.86$ & $7.63\% \pm 0.40\%$ \\
+Time-Domain RealNVP (No FFT) & $643\text{k}$ & $-477.16 \pm 0.18$ & $\$611.98 \pm 3.40$ & $\mathbf{\$485.45 \pm 3.79}$ & $3.74\% \pm 0.39\%$ \\
 \midrule
-\textbf{Dense Cond.\ FFT-Flow (Ours)} & $643\text{k}$ & $-476.99 \pm 0.19$ & $\$632.64 \pm 6.71$ & $\$477.67 \pm 5.23$ & $4.13\% \pm 0.88\%$ \\
-\textbf{RG-FFTFlow (Ours)} & $334\text{k}$ & $-473.52 \pm 0.16$ & $\$645.03 \pm 6.72$ & $\$530.98 \pm 18.31$ & $3.90\% \pm 1.60\%$ \\
-\textbf{TF-RG-FFTFlow (Ours)} & $433\text{k}$ & $-473.09 \pm 0.18$ & $\$646.98 \pm 5.03$ & $\$538.32 \pm 15.38$ & $4.16\% \pm 1.37\%$ \\
+\textbf{Dense Cond.\ FFT-Flow (Ours)} & $643\text{k}$ & $-475.38 \pm 0.19$ & $\$614.69 \pm 8.47$ & $\$486.54 \pm 6.22$ & $4.35\% \pm 0.31\%$ \\
+\textbf{RG-FFTFlow (Ours)} & $334\text{k}$ & $-471.22 \pm 0.17$ & $\$628.91 \pm 7.73$ & $\$568.75 \pm 13.59$ & $4.84\% \pm 1.68\%$ \\
+\textbf{TF-RG-FFTFlow (Ours)} & $433\text{k}$ & $-470.95 \pm 0.25$ & $\$629.49 \pm 9.79$ & $\$553.50 \pm 26.79$ & $4.03\% \pm 1.73\%$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -115,34 +116,92 @@ Time-Domain RealNVP (No FFT) & $643\text{k}$ & $-479.01 \pm 0.03$ & $\$631.21 \p
 \toprule
 \textbf{Model} & \textbf{Params} & \textbf{Joint NLL ($\downarrow$)} & \textbf{Profile CRPS ($\downarrow$)} & \textbf{Peak Spike CRPS ($\downarrow$)} & \textbf{Calib ECE ($\downarrow$)} \\
 \midrule
-Fourier Flows (ICLR 2021) & $218\text{k}$ & $\mathbf{58.87 \pm 0.05}$ & $0.341 \pm 0.000$ & $0.357 \pm 0.004$ & $\mathbf{1.98\% \pm 0.66\%}$ \\
-CFM-TS (Flow Matching ODE) & $267\text{k}$ & --- & $0.333 \pm 0.001$ & $0.309 \pm 0.001$ & $6.70\% \pm 2.13\%$ \\
-Time-Domain RealNVP (No FFT) & $643\text{k}$ & $61.22 \pm 0.07$ & $0.335 \pm 0.001$ & $0.305 \pm 0.003$ & $11.74\% \pm 0.81\%$ \\
+Fourier Flows (ICLR 2021) & $218\text{k}$ & $\mathbf{58.55 \pm 0.05}$ & $0.335 \pm 0.000$ & $0.342 \pm 0.002$ & $1.78\% \pm 0.24\%$ \\
+CFM-TS (Flow Matching ODE) & $267\text{k}$ & --- & $\mathbf{0.316 \pm 0.001}$ & $0.296 \pm 0.002$ & $6.50\% \pm 1.54\%$ \\
+Time-Domain RealNVP (No FFT) & $643\text{k}$ & $61.55 \pm 0.11$ & $0.320 \pm 0.001$ & $0.297 \pm 0.002$ & $12.42\% \pm 0.94\%$ \\
 \midrule
-\textbf{Dense Cond.\ FFT-Flow (Ours)} & $643\text{k}$ & $59.15 \pm 0.09$ & $\mathbf{0.328 \pm 0.000}$ & $0.327 \pm 0.002$ & $16.47\% \pm 0.37\%$ \\
-\textbf{RG-FFTFlow (Ours)} & $334\text{k}$ & $59.31 \pm 0.08$ & $0.335 \pm 0.002$ & $0.296 \pm 0.003$ & $5.27\% \pm 2.24\%$ \\
-\textbf{TF-RG-FFTFlow (Ours)} & $433\text{k}$ & $59.26 \pm 0.02$ & $0.330 \pm 0.001$ & $\mathbf{0.293 \pm 0.001}$ & $6.16\% \pm 1.02\%$ \\
+\textbf{Dense Cond.\ FFT-Flow (Ours)} & $643\text{k}$ & $59.09 \pm 0.15$ & $0.321 \pm 0.002$ & $0.316 \pm 0.007$ & $12.12\% \pm 5.79\%$ \\
+\textbf{RG-FFTFlow (Ours)} & $334\text{k}$ & $59.18 \pm 0.05$ & $0.320 \pm 0.001$ & $0.289 \pm 0.002$ & $3.49\% \pm 1.85\%$ \\
+\textbf{TF-RG-FFTFlow (Ours)} & $433\text{k}$ & $59.02 \pm 0.10$ & $0.319 \pm 0.001$ & $\mathbf{0.286 \pm 0.001}$ & $\mathbf{0.94\% \pm 0.12\%}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\begin{figure}[h!]
+\begin{figure}[ht!]
     \centering
     \includegraphics[width=\textwidth]{figures/paper_benchmark_figure.png}
     \caption{Multi-seed 96-step benchmark results across Task A (impulsive return paths) and Task B (cyclical diurnal log-volatility curves). Error bars denote $\pm 1$ standard deviation across 3 seeds.}
     \label{fig:main_results}
 \end{figure}
 
-\section{Discussion: The Time-Frequency Duality in Market Flows}
+\subsection{The Time--Frequency Duality in Market Flows}
 Tables~\ref{tab:task_a}--\ref{tab:task_b} and Figure~\ref{fig:main_results} reveal a sharp structural duality:
 \begin{itemize}
-    \item \textbf{Heavy-Tailed Heteroskedasticity vs.\ Gaussian Fourier Flows:} On fat-tailed returns (Table~\ref{tab:task_a}), ICLR 2021 Fourier Flows suffers a $10.1\text{ nat}$ NLL penalty relative to our Student-$t$ Dense Conditional FFT-Flow ($-466.85$ vs.\ $-476.99$) and a $\$42.10$ worse 8h excursion CRPS, while both full-band normalizing flows outperform $\mathrm{GARCH}(1,1)\text{-}t$ and ODE Flow Matching on 8h range CRPS by $\approx \$90$. Because return shocks are time-localized wavepackets, preserving full UV phase coupling (or time-domain coupling) is necessary to localize sudden intraday cascades.
-    \item \textbf{Spectral Dominance on Cyclical Volatility Surfaces:} On diurnal log-volatility profiles (Table~\ref{tab:task_b}), \emph{every} spectral normalizing flow outperforms time-domain RealNVP by $+1.91$ to $+2.35\text{ nats}$ ($>20\sigma$). Crucially, whereas dense coupling models overfit UV variance (ECE $11.7\%$--$16.5\%$) and Gaussian Fourier Flows underpredicts extreme spikes (Peak CRPS $0.357$), \textbf{RG-FFTFlow} and \textbf{TF-RG-FFTFlow} achieve the best peak volatility spike accuracy ($0.296$ and $\mathbf{0.293}$, an $18.0\%$ reduction over Fourier Flows) with $33\%$--$48\%$ fewer parameters and $2\times$--$3\times$ lower calibration error, running $2.1\times$ faster per training step than BiGRU-based Fourier Flows.
+    \item \textbf{Heavy-Tailed Heteroskedasticity vs.\ Gaussian Fourier Flows:} On fat-tailed returns (Table~\ref{tab:task_a}), ICLR 2021 Fourier Flows suffers an $11.6\text{ nat}$ NLL penalty relative to our Student-$t$ Dense Conditional FFT-Flow ($-463.75$ vs.\ $-475.38$) and a $\$42.39$ worse 8h excursion CRPS, while full-band normalizing flows outperform $\mathrm{GARCH}(1,1)\text{-}t$ and ODE Flow Matching on 8h range CRPS by $\$70$--$\$149$. Because return shocks are time-localized wavepackets, preserving UV phase or local time coupling improves excursion localization (\texttt{TF-RG-FFTFlow} cuts Range CRPS by $\$15.25$ relative to pure spectral \texttt{RG-FFTFlow}).
+    \item \textbf{Spectral Dominance on Cyclical Volatility Surfaces:} On diurnal log-volatility profiles (Table~\ref{tab:task_b}), \emph{every} spectral normalizing flow outperforms time-domain RealNVP by $+2.37$ to $+3.01\text{ nats}$ ($>21\sigma$). Whereas dense coupling models overfit UV variance (ECE $12.1\%$--$12.4\%$) and Gaussian Fourier Flows underpredicts extreme spikes (Peak CRPS $0.342$), \textbf{RG-FFTFlow} and \textbf{TF-RG-FFTFlow} achieve the \#2 and \#1 peak volatility spike accuracy ($0.289$ and $\mathbf{0.286}$, a $16.4\%$ error reduction over Fourier Flows) and cut calibration error up to $13\times$ ($\mathbf{0.94\%}$ ECE for \texttt{TF-RG-FFTFlow}) with $33\%$--$48\%$ fewer parameters.
 \end{itemize}
 
-\section{Limitations and Practical Scope}
-Consistent with the efficient market hypothesis at 5-minute horizons, point directional sign from OHLCV candles alone remains near a martingale and does not survive transaction fees as a standalone directional trading strategy. Instead, \texttt{RG-FFTFlow} and \texttt{TF-RG-FFTFlow} provide calibrated multi-hour volatility, excursion, and tail-risk distributions suitable for option surface pricing, dynamic margining, and market-making spread control.
+\section{Economic Value: Walk-Forward Volatility Sizing Under Transaction Costs}
+A central question in financial econometrics is whether superior predictive density calibration translates into out-of-sample economic utility net of realistic execution costs~\cite{moreira2017volatility}. Consistent with intraday market efficiency, trading the raw conditional mean $\hat{\mu}_{t+1}$ at 5-minute or unfiltered 2-hour frequencies generates excessive turnover and negative net returns after fees. Instead, we test a strict \emph{division of labor} separating sparse directional regime detection from generative risk sizing.
+
+\paragraph{Multi-Scale Momentum and Entry-Locked Flow Sizing.}
+Using $30{,}192$ one-hour \texttt{BTC-USD} candles resampled onto non-overlapping $2$-hour bars ($2023\text{-}06$ to $2026\text{-}11$), let $\tilde{r}_\tau = r_\tau / \sigma_{\mathrm{realized}, t}$ denote volatility-standardized past returns over lookback $L=84$ ($7$ days). Following time-series momentum~\cite{moskowitz2012time}, we compute long- and short-window causal $t$-statistics:
+\begin{equation}
+    t_{\mathrm{long}}(t) = \frac{1}{\sqrt{84}} \sum_{j=0}^{83} \tilde{r}_{t-j}, \qquad t_{\mathrm{short}}(t) = \frac{1}{\sqrt{12}} \sum_{j=0}^{11} \tilde{r}_{t-j},
+\end{equation}
+activating a directional regime $d_t = \mathrm{sign}(t_{\mathrm{long}}(t)) \in \{-1, +1\}$ if and only if $|t_{\mathrm{long}}(t)| > 1.25$, $|t_{\mathrm{short}}(t)| > 0.60$, and $\mathrm{sign}(t_{\mathrm{long}}(t)) = \mathrm{sign}(t_{\mathrm{short}}(t))$, remaining $100\%$ in cash ($d_t = 0$) during unaligned chop ($\approx 91.1\%$ of bars).
+
+At the onset of each active regime ($d_t \neq d_{t-1}$), we draw $M=1{,}024$ forward trajectories from the normalizing flow ($H=12$ two-hour bars $=24\text{h}$) to estimate forward dispersion $\hat{\sigma}_{\mathrm{flow}, t} = \mathrm{Std}(r_{t+1}^{(1:M)})$ and set an \emph{entry-locked} inverse-volatility weight~\cite{moreira2017volatility}:
+\begin{equation}
+    w_t = \begin{cases}
+        0, & d_t = 0, \\
+        d_t \cdot \mathrm{clip}\!\left(\dfrac{q_{0.40}^{\mathrm{val}}(\hat{\sigma}_{\mathrm{flow}})}{\hat{\sigma}_{\mathrm{flow}, t}}, \; 0.50, \; 1.00\right), & d_t \neq 0 \text{ and } \mathrm{sign}(w_{t-1}) \neq d_t, \\
+        w_{t-1}, & \mathrm{sign}(w_{t-1}) = d_t \neq 0,
+    \end{cases}
+\end{equation}
+where $q_{0.40}^{\mathrm{val}}(\hat{\sigma}_{\mathrm{flow}})$ is calibrated strictly on the preceding validation slice. Locking $w_t$ across the life of an aligned trend prevents noisy intra-trade volatility fluctuations from incurring unnecessary rebalancing fees while scaling down exposure when entering high-volatility breakouts.
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{\textbf{Out-of-Sample Expanding Walk-Forward Portfolio Performance ($2025\text{-}03\text{-}13 \to 2026\text{-}11\text{-}28$, $7{,}500$ two-hour bars $=1.71\text{ years}$, $3\text{ bps/leg}$ fee).} All active momentum variants share the exact same $272$ regime entries ($8.9\%$ time in market), isolating the pure economic contribution of volatility sizing.}
+\label{tab:economic_value}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Walk-Forward Strategy ($2\text{h}$ \texttt{BTC-USD})} & \textbf{Net Cum.} & \textbf{CAGR} & \textbf{Gross Cum.} & \textbf{Net Sharpe ($\uparrow$)} & \textbf{MaxDD ($\uparrow$)} & \textbf{Calmar ($\uparrow$)} & \textbf{Trades} \\
+\midrule
+0.\ Buy \& Hold \texttt{BTC-USD} & $-28.50\%$ & $-17.81\%$ & $-28.50\%$ & $-0.47$ & $-55.42\%$ & $-0.32$ & $1$ \\
+1.\ Unfiltered Flow Mean (Always-In) & $-36.61\%$ & $-23.39\%$ & $+5.17\%$ & $-2.19$ & $-39.77\%$ & $-0.59$ & $6{,}401$ \\
+2.\ Momentum Fixed $1.0\times$ (No Vol Model) & $\mathbf{+34.98\%}$ & $\mathbf{+19.16\%}$ & $\mathbf{+46.46\%}$ & $+1.00$ & $-14.95\%$ & $+1.28$ & $272$ \\
+3.\ Momentum + Rolling-Vol Sizing (No ML) & $+31.32\%$ & $+17.26\%$ & $+40.95\%$ & $+1.13$ & $-11.89\%$ & $+1.45$ & $272$ \\
+\midrule
+\textbf{4.\ Momentum + Cond.\ FFT-Flow Sizing (Ours)} & $+27.95\%$ & $+15.50\%$ & $+35.95\%$ & $\mathbf{+1.20}$ & $-9.72\%$ & $+1.59$ & $272$ \\
+\textbf{5.\ Momentum + TF-RG-FFTFlow Sizing (Ours)} & $+28.35\%$ & $+15.70\%$ & $+36.39\%$ & $\mathbf{+1.20}$ & $-9.83\%$ & $\mathbf{+1.60}$ & $272$ \\
+6.\ Long-Only Spot + Flow Sizing ($1.0\times$ Cap) & $+7.94\%$ & $+4.57\%$ & $+11.58\%$ & $+0.60$ & $\mathbf{-9.50\%}$ & $+0.48$ & $128$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{figures/walkforward_economic_value.png}
+    \caption{Out-of-sample expanding walk-forward evaluation ($4$ semi-annual folds, $2025\text{-}03 \to 2026\text{-}11$): (a) cumulative net portfolio equity at $3\text{ bps/leg}$; (b) underwater drawdown trajectories; (c) annualized net Sharpe across one-way execution cost tiers ($0$--$40\text{ bps/leg}$).}
+    \label{fig:economic_value}
+\end{figure}
+
+\paragraph{Walk-Forward Results and Transaction-Cost Frontier.}
+We evaluate $4$ expanding walk-forward folds over the second half of the $3.4$-year dataset ($7{,}500$ unseen $2\text{h}$ bars from March 2025 to November 2026, retraining flow parameters from scratch before each fold with an $H=12$ embargo gap) at a realistic $3\text{ bps/leg}$ perpetual futures fee. As shown in Table~\ref{tab:economic_value} and Figure~\ref{fig:economic_value}:
+\begin{enumerate}
+    \item \textbf{Microstructure Friction on Unfiltered Forecasts:} Trading the raw flow conditional mean on every bar achieves a positive gross return ($+5.17\%$) but loses $-36.61\%$ net across $6{,}401$ rebalances, confirming that standalone short-horizon drift forecasts do not clear microstructure costs.
+    \item \textbf{Monotonic Risk-Adjusted Gains from Forward Spectral Sizing:} While Buy \& Hold \texttt{BTC-USD} lost $-28.50\%$ ($-55.42\%$ MaxDD), sparse multi-scale momentum with fixed $1.0\times$ sizing returned $+34.98\%$ net (Sharpe $+1.00$, MaxDD $-14.95\%$, Calmar $+1.28$). Introducing classical backward-looking rolling-volatility sizing improves Sharpe to $+1.13$ (MaxDD $-11.89\%$, Calmar $+1.45$). Conditioning entry size on forward generative dispersion from \textbf{Conditional FFT-Flow} and \textbf{TF-RG-FFTFlow} further lifts net Sharpe by $+20\%$ to $\mathbf{+1.20}$, increases Calmar ratio by $+25\%$ to $\mathbf{+1.60}$ (\texttt{TF-RG-FFTFlow}), and reduces maximum drawdown by $34\%$--$35\%$ to $\mathbf{-9.72\%}$ / $\mathbf{-9.83\%}$ (an $18\%$ drawdown reduction beyond backward rolling volatility), while preserving a positive $+7.94\%$ net return ($-9.50\%$ MaxDD) even under a strict long-only spot constraint.
+    \item \textbf{Fee-Tier Breakeven Analysis:} Figure~\ref{fig:economic_value}(c) shows that \texttt{TF-RG-FFTFlow} sizing dominates unscaled momentum across every viable institutional and maker fee tier ($0\text{ bps}$: Sharpe $1.50$ vs.\ $1.27$; $3\text{ bps}$: $1.20$ vs.\ $1.00$; $5\text{ bps}$: $1.01$ vs.\ $0.82$; $10\text{ bps}$: $0.52$ vs.\ $0.37$), breaking even near $15\text{ bps/leg}$ before turning negative under retail spot taker fees ($25$--$40\text{ bps/leg}$).
+\end{enumerate}
+
+\section{Conclusion}
+Wrapping conditional heavy-tailed coupling networks inside a single exact isometric \texttt{RealFFT} sandwich with Wilsonian IR--UV scale separation (\texttt{RG-FFTFlow} and \texttt{TF-RG-FFTFlow}) yields compact, fast, and sharply calibrated generative models for multi-horizon intraday market distributions. Beyond statistical improvements in joint log-likelihood, excursion CRPS, and diurnal peak volatility calibration, our walk-forward allocation study demonstrates that forward spectral dispersion directly enhances out-of-sample Sharpe and Calmar ratios while substantially compressing tail drawdowns net of realistic execution costs. Future extensions include incorporating cross-asset order-book imbalance covariates and multi-asset covariance renormalization across equity and digital-asset futures.
 
 \bibliographystyle{plain}
 \bibliography{references}

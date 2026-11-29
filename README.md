@@ -1,14 +1,14 @@
 # RG-FFTFlow: Renormalization-Group Spectral Normalizing Flows for Intraday Market Distributions
 
 [![Mathematical & Jacobian CI](https://github.com/OlehSavchuk/rg-fftflow/actions/workflows/ci.yml/badge.svg)](https://github.com/OlehSavchuk/rg-fftflow/actions/workflows/ci.yml)
-[![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(5%20pages)-b31b1b)](paper/main.pdf)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b)](paper/main.pdf)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab)](pyproject.toml)
 [![PyTorch 2.2+](https://img.shields.io/badge/PyTorch-2.2%2B-ee4c2c)](requirements.txt)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 **`rg-fftflow`** is a PyTorch framework for **exact-likelihood multi-horizon financial trajectory modeling** and **regime-selective systematic execution**. Originating from spectral normalizing flows for 1D Euclidean $\phi^4$ lattice field theory ([`OlehSavchuk/FFTFlow`](https://github.com/OlehSavchuk/FFTFlow)), this repository introduces **Wilsonian Infrared–Ultraviolet (IR–UV) scale separation** inside an exact isometric Fast Fourier Transform (`RealFFT`) bijection, paired with volatility-anchored heteroskedastic heads and heavy-tailed Student-$t_\nu$ latent bases.
 
-📄 **Research Paper:** [*Renormalization-Group Spectral Normalizing Flows for Long-Horizon Intraday Market Distributions* (`paper/main.pdf`)](paper/main.pdf)
+📄 **Research Paper:** [*Renormalization-Group Spectral Normalizing Flows for Intraday Market Distributions and Volatility-Managed Execution* (`paper/main.pdf`)](paper/main.pdf)
 
 ![Multi-Seed 24h-to-8h Benchmark Summary](paper/figures/paper_benchmark_figure.png)
 
@@ -65,24 +65,27 @@ All benchmarks enforce strict chronological Train / Validation / Test splits wit
 
 ---
 
-### B. Microstructure Cost Realism & 1.7-Year Walk-Forward Strategy (`selective_regime_backtest.py`)
+### B. Microstructure Cost Realism & 1.7-Year Walk-Forward Strategy (`paper_economic_value.py`)
 
 Consistent with intraday market efficiency, standalone directional trading from 5-minute or unfiltered 2-hour conditional means is **unprofitable after realistic transaction fees** (`-19.9%` at `2 bps` on `5m`; `-36.6%` at `3 bps` on `2h`). Profitable systematic execution requires a strict **division of labor**:
-1. **Regime-Selective Signal (Direction):** Multi-scale causal momentum sits **100% in cash ~91% of the time**, entering only when 1-week (`84 × 2h`, $|t| > 1.25$) and 24-hour (`12 × 2h`, $|t| > 0.60$) volatility-standardized t-statistics align.
-2. **Probabilistic Risk Engine (`ConditionalFFTFlow`):** Governs entry-locked inverse-volatility position sizing, `2.5σ` dynamic stops, and forward excursion fan monitoring.
+1. **Regime-Selective Signal (Direction):** Multi-scale causal momentum sits **100% in cash ~91.1% of the time**, entering only when 1-week (`84 × 2h`, $|t| > 1.25$) and 24-hour (`12 × 2h`, $|t| > 0.60$) volatility-standardized t-statistics align.
+2. **Probabilistic Risk Engine (`ConditionalFFTFlow` & `TF-RG-FFTFlow`):** Governs entry-locked inverse-volatility position sizing, `2.5σ` dynamic stops, and forward excursion fan monitoring.
 
-Evaluated across **4 expanding out-of-sample walk-forward folds (`2025-03` $\to$ `2026-11`, `7,500` two-hour bars, `3 bps/leg` fee)**:
+Evaluated across **4 expanding out-of-sample walk-forward folds (`2025-03` $\to$ `2026-11`, `7,500` two-hour bars $=1.71$ years, `3 bps/leg` fee)** sharing the exact same `272` regime entries (`8.9%` time in market):
 
-| Walk-Forward Strategy (`2h` Bars, `2025-03` $\to$ `2026-11`) | Net Cum. Return | Gross Return | Net Sharpe | Max Drawdown | Time in Market | Trades |
+| Walk-Forward Strategy (`2h` Bars, `2025-03` $\to$ `2026-11`) | Net Cum. | CAGR | Net Sharpe | Max Drawdown | Calmar | Trades |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `0. Buy & Hold BTC` | `-28.50%` | `-28.50%` | `-0.47` | `-55.42%` | `100.0%` | `1` |
-| `1. Unfiltered Flow Mean (Always-In)` | `-36.61%` | `+5.17%` | `-2.19` | `-39.77%` | `99.9%` | `6,500+` |
-| **`2. Multi-Scale Mom + Entry-Locked Binary 1.0x (Perps)`** | **`+34.98%`** | **`+46.46%`** | **`+1.00`** | `-14.95%` | `8.9%` | `272` |
-| **`3. Multi-Scale Mom + Entry-Locked FFTFlow Sizing (Perps)`** | **`+27.95%`** | **`+35.96%`** | **`+1.20`** | **`-9.72%`** | `8.9%` | `272` |
-| `4. Multi-Scale Mom + Continuous Smooth FFTFlow 1.0x` | `+20.95%` | `+29.98%` | `+1.06` | `-9.96%` | `8.9%` | `532` |
-| `5. Long-Only Spot (No Shorting, 1.0x Cap)` | `+9.48%` | `+13.88%` | `+0.72` | `-9.90%` | `4.0%` | `247` |
+| `0. Buy & Hold BTC` | `-28.50%` | `-17.81%` | `-0.47` | `-55.42%` | `-0.32` | `1` |
+| `1. Unfiltered Flow Mean (Always-In)` | `-36.61%` | `-23.39%` | `-2.19` | `-39.77%` | `-0.59` | `6,401` |
+| **`2. Multi-Scale Mom — Fixed 1.0x (No Vol Model)`** | **`+34.98%`** | **`+19.16%`** | `+1.00` | `-14.95%` | `+1.28` | `272` |
+| `3. Multi-Scale Mom + Rolling-Vol Sizing (No ML)` | `+31.32%` | `+17.26%` | `+1.13` | `-11.89%` | `+1.45` | `272` |
+| **`4. Multi-Scale Mom + Cond. FFT-Flow Sizing (Ours)`** | `+27.95%` | `+15.50%` | **`+1.20`** | `-9.72%` | `+1.59` | `272` |
+| **`5. Multi-Scale Mom + TF-RG-FFTFlow Sizing (Ours)`** | **`+28.35%`** | **`+15.70%`** | **`+1.20`** | **`-9.83%`** | **`+1.60`** | `272` |
+| `6. Long-Only Spot + Flow Sizing (1.0x Cap)` | `+7.94%` | `+4.57%` | `+0.60` | **`-9.50%`** | `+0.48` | `128` |
 
-* **Fee-Tier Sensitivity:** Strategy edge survives low-fee maker/perp venues (`<= 5 bps/leg`: `+13.3%` to `+35.0%` net; `10 bps/leg` breakeven) and degrades sharply under retail taker tiers (`40–50 bps/leg`), motivating BBO limit execution in [`trading_bot.py`](trading_bot.py).
+![Walk-Forward Economic Value & Transaction-Cost Frontier](paper/figures/walkforward_economic_value.png)
+
+* **Fee-Tier Sensitivity:** `TF-RG-FFTFlow` sizing outperforms unscaled momentum across every institutional/maker fee tier (`0 bps`: Sharpe `1.50` vs. `1.27`; `3 bps`: `1.20` vs. `1.00`; `5 bps`: `1.01` vs. `0.82`; `10 bps`: `0.52` vs. `0.37`), breaking even near `15 bps/leg` before turning negative under retail spot taker tiers (`25–40 bps/leg`), motivating BBO limit execution in [`trading_bot.py`](trading_bot.py).
 
 ---
 
@@ -102,6 +105,7 @@ rg-fftflow/
 ├── outputs/                     # Saved JSON benchmark summaries across all experiments
 ├── tests/test_fftflow.py        # Parseval isometry, exact inversion & autograd slogdet suite
 ├── paper_benchmark.py           # 3-seed 24h->8h benchmark (Task A returns & Task B log-volatility)
+├── paper_economic_value.py      # 4-fold 1.71y walk-forward risk-sizing & fee-frontier benchmark
 ├── ablation_benchmark.py        # 5-model controlled ablation (GBM -> Student-t -> RealNVP -> FFTFlow)
 ├── timeframe_comparison.py      # 3.4-year 2h / 6h / 1d horizon & fee-drag analysis
 ├── selective_regime_backtest.py # 4-fold expanding 1.7y OOS walk-forward trading evaluation
@@ -127,6 +131,7 @@ python3 -m venv .venv
 
 # 3. Reproduce multi-seed 24h->8h paper benchmark, 5m ablations & 1.7y walk-forward backtests
 .venv/bin/python paper_benchmark.py
+.venv/bin/python paper_economic_value.py
 .venv/bin/python ablation_benchmark.py
 .venv/bin/python selective_regime_backtest.py
 
@@ -143,7 +148,7 @@ Released under the [GNU General Public License v3.0](LICENSE). If you build on t
 
 ```bibtex
 @article{savchuk2026rgfftflow,
-  title   = {Renormalization-Group Spectral Normalizing Flows for Long-Horizon Intraday Market Distributions},
+  title   = {Renormalization-Group Spectral Normalizing Flows for Intraday Market Distributions and Volatility-Managed Execution},
   author  = {Savchuk, Oleh},
   year    = {2026}
 }
