@@ -106,6 +106,7 @@ rg-fftflow/
 ├── tests/test_fftflow.py        # Parseval isometry, exact inversion & autograd slogdet suite
 ├── paper_benchmark.py           # 3-seed 24h->8h benchmark (Task A returns & Task B log-volatility)
 ├── paper_economic_value.py      # 4-fold 1.71y walk-forward risk-sizing & fee-frontier benchmark
+├── quant_lab/                   # Multi-asset 10-coin TSMOM, beta-neutral XSMOM & RG-FFTFlow portfolio lab
 ├── ablation_benchmark.py        # 5-model controlled ablation (GBM -> Student-t -> RealNVP -> FFTFlow)
 ├── timeframe_comparison.py      # 3.4-year 2h / 6h / 1d horizon & fee-drag analysis
 ├── selective_regime_backtest.py # 4-fold expanding 1.7y OOS walk-forward trading evaluation
