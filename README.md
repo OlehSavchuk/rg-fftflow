@@ -177,6 +177,11 @@ python3 -m venv .venv
 .venv/bin/python multi_asset_bot.py --source coinbase --engine m6 --state-prefix bot2_m6_flowfree --loop
 .venv/bin/python a3_dmn_bot.py --source coinbase --mode paper --capital-usd 10000 --fee-bps 3 --loop
 .venv/bin/python multi_asset_bot.py --source coinbase --engine m7 --use-2d-flow --state-prefix bot4_m7_2dflow --loop
+
+# 5. Reproduce the 50-Stock S&P 100 Multi-Pillar Neural Equity Engine & Figures (2022-2026 OOS)
+.venv/bin/python quant_lab/fetch_sota_equities.py
+.venv/bin/python quant_lab/sota_equities_engine.py
+.venv/bin/python quant_lab/make_sota_equities_figures.py
 ```
 
 ---
