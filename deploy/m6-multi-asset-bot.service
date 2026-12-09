@@ -1,0 +1,16 @@
+[Unit]
+Description=RG-FFTFlow Bot #2 (Model M6): Flow-Free 10-Asset Co-Shifted Schmitt-Trigger DMN Portfolio Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rg-fftflow
+ExecStart=/home/ubuntu/rg-fftflow/.venv/bin/python /home/ubuntu/rg-fftflow/multi_asset_bot.py --source coinbase --engine m6 --capital-usd 10000 --fee-bps 3 --loop
+Restart=always
+RestartSec=30
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=multi-user.target

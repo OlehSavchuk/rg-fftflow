@@ -131,8 +131,11 @@ rg-fftflow/
 ├── tests/test_fftflow.py        # Parseval isometry, exact inversion & 1D/2D autograd slogdet suite
 ├── paper_benchmark.py           # 3-seed 24h->8h benchmark (Task A returns & Task B log-volatility)
 ├── paper_economic_value.py      # 4-fold 1.71y walk-forward risk-sizing & fee-frontier benchmark
-├── quant_lab/                   # 10-coin 2D AssetTimeRGFFTFlow, 1/10th scaling & Schmitt-Trigger DMN lab
-├── multi_asset_bot.py           # 10-coin multi-asset 2D RG-FFTFlow CVaR_95 paper/live portfolio runner
+├── quant_lab/                   # 10-coin 2D AssetTimeRGFFTFlow, Group-Delay Surrogates & Schmitt-Trigger DMN lab
+├── multi_asset_bot.py           # Bot #2: Flow-free 10-coin Model M6/M7 Co-Shifted Schmitt-Trigger DMN runner
+├── a3_dmn_bot.py                # Bot #3: Flow-free single-asset BTC Setup A3 Coherent Group-Delay DMN runner
+├── train_m6_bot_model.py        # Trains 3-seed production Model M6 10-coin checkpoint (~24 KB)
+├── train_a3_bot_model.py        # Trains 3-seed production Setup A3 BTC checkpoint (~24 KB)
 ├── ablation_benchmark.py        # 5-model controlled ablation (GBM -> Student-t -> RealNVP -> FFTFlow)
 ├── timeframe_comparison.py      # 3.4-year 2h / 6h / 1d horizon & fee-drag analysis
 ├── selective_regime_backtest.py # 4-fold expanding 1.7y OOS walk-forward trading evaluation
@@ -164,10 +167,11 @@ python3 -m venv .venv
 .venv/bin/python quant_lab/historic_full_benchmark.py
 .venv/bin/python quant_lab/deep_regime_nn.py
 
-# 4. Run Bot #1 (1D BTC Flow), Bot #2 (2D 10-Asset CVaR_95 Flow), or Bot #3 (A3 Flow-Free Group-Delay DMN)
+# 4. Run Bot #1 (1D BTC Flow), Bot #2 (Model M6/M7 Flow-Free 10-Coin DMN), or Bot #3 (Setup A3 Flow-Free BTC DMN)
 .venv/bin/python train_strategy_models.py
 .venv/bin/python trading_bot.py --timeframe 2h --sizing binary --mode paper --capital-usd 1000 --fee-bps 3 --loop
-.venv/bin/python multi_asset_bot.py --source local
+.venv/bin/python train_m6_bot_model.py
+.venv/bin/python multi_asset_bot.py --source coinbase --engine m6 --capital-usd 10000 --fee-bps 3 --loop
 .venv/bin/python train_a3_bot_model.py
 .venv/bin/python a3_dmn_bot.py --source coinbase --mode paper --capital-usd 1000 --fee-bps 3 --loop
 ```

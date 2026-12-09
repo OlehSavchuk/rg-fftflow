@@ -11,6 +11,7 @@ data/*.parquet
 quant_lab/data/*.csv
 checkpoints/*.pt
 !checkpoints/a3_coherent_dmn_2h.pt
+!checkpoints/m6_10coin_dmn_2h.pt
 outputs/*.png
 outputs/*.npz
 bot_state/
