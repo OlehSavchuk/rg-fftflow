@@ -1,0 +1,182 @@
+{
+  "A0. BTC Simple TSMOM (Rule)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 8.93,
+      "cagr_pct": 2.98,
+      "gross_cum_pct": 26.48,
+      "net_sharpe": 0.25,
+      "calmar": 0.08,
+      "max_dd_pct": -38.34,
+      "avg_gross_exp_pct": 9.4,
+      "active_bars_pct": 9.4,
+      "total_turnover_x": 498.0
+    },
+    "years": {
+      "2024": 0.38,
+      "2025": -19.06,
+      "2026": 34.07
+    }
+  },
+  "A1. BTC DMN (Chronological)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 41.77,
+      "cagr_pct": 12.75,
+      "gross_cum_pct": 46.13,
+      "net_sharpe": 0.81,
+      "calmar": 0.67,
+      "max_dd_pct": -19.01,
+      "avg_gross_exp_pct": 11.1,
+      "active_bars_pct": 16.9,
+      "total_turnover_x": 101.1
+    },
+    "years": {
+      "2024": 15.95,
+      "2025": -10.21,
+      "2026": 36.17
+    }
+  },
+  "A2. BTC DMN (1-Month Block Mix)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 33.88,
+      "cagr_pct": 10.56,
+      "gross_cum_pct": 39.93,
+      "net_sharpe": 0.64,
+      "calmar": 0.44,
+      "max_dd_pct": -23.98,
+      "avg_gross_exp_pct": 14.0,
+      "active_bars_pct": 22.3,
+      "total_turnover_x": 147.2
+    },
+    "years": {
+      "2024": 12.78,
+      "2025": -11.35,
+      "2026": 33.9
+    }
+  },
+  "A3. BTC DMN (Long-Mode FFT Shift)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 29.19,
+      "cagr_pct": 9.21,
+      "gross_cum_pct": 34.1,
+      "net_sharpe": 0.57,
+      "calmar": 0.31,
+      "max_dd_pct": -29.93,
+      "avg_gross_exp_pct": 14.4,
+      "active_bars_pct": 22.7,
+      "total_turnover_x": 124.3
+    },
+    "years": {
+      "2024": 15.88,
+      "2025": -15.45,
+      "2026": 31.86
+    }
+  },
+  "A4. BTC DMN (Hybrid FFT + Month Vol)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 38.08,
+      "cagr_pct": 11.74,
+      "gross_cum_pct": 44.06,
+      "net_sharpe": 0.67,
+      "calmar": 0.39,
+      "max_dd_pct": -30.36,
+      "avg_gross_exp_pct": 16.0,
+      "active_bars_pct": 25.1,
+      "total_turnover_x": 141.2
+    },
+    "years": {
+      "2024": 18.48,
+      "2025": -15.65,
+      "2026": 38.16
+    }
+  },
+  "B0. 10-Coin Simple TSMOM (Rule)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 38.58,
+      "cagr_pct": 11.88,
+      "gross_cum_pct": 76.12,
+      "net_sharpe": 0.52,
+      "calmar": 0.4,
+      "max_dd_pct": -29.91,
+      "avg_gross_exp_pct": 14.5,
+      "active_bars_pct": 32.0,
+      "total_turnover_x": 799.1
+    },
+    "years": {
+      "2024": 6.45,
+      "2025": -4.22,
+      "2026": 35.94
+    }
+  },
+  "B1. 10-Coin DMN (Chronological)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 31.84,
+      "cagr_pct": 9.97,
+      "gross_cum_pct": 44.2,
+      "net_sharpe": 0.45,
+      "calmar": 0.31,
+      "max_dd_pct": -32.06,
+      "avg_gross_exp_pct": 23.7,
+      "active_bars_pct": 58.1,
+      "total_turnover_x": 298.8
+    },
+    "years": {
+      "2024": 23.58,
+      "2025": -14.73,
+      "2026": 25.1
+    }
+  },
+  "B2. 10-Coin DMN (1-Month Block Mix)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 20.7,
+      "cagr_pct": 6.68,
+      "gross_cum_pct": 30.43,
+      "net_sharpe": 0.37,
+      "calmar": 0.25,
+      "max_dd_pct": -26.87,
+      "avg_gross_exp_pct": 17.6,
+      "active_bars_pct": 46.1,
+      "total_turnover_x": 258.5
+    },
+    "years": {
+      "2024": 10.06,
+      "2025": -17.95,
+      "2026": 33.66
+    }
+  },
+  "B3. 10-Coin DMN (Long-Mode FFT Shift)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 13.93,
+      "cagr_pct": 4.59,
+      "gross_cum_pct": 23.21,
+      "net_sharpe": 0.3,
+      "calmar": 0.12,
+      "max_dd_pct": -36.69,
+      "avg_gross_exp_pct": 23.5,
+      "active_bars_pct": 54.6,
+      "total_turnover_x": 261.0
+    },
+    "years": {
+      "2024": 6.29,
+      "2025": -26.12,
+      "2026": 45.08
+    }
+  },
+  "B4. 10-Coin DMN (Hybrid FFT + Month Vol)": {
+    "oos_2024_2026": {
+      "net_cum_pct": 10.78,
+      "cagr_pct": 3.58,
+      "gross_cum_pct": 20.06,
+      "net_sharpe": 0.27,
+      "calmar": 0.09,
+      "max_dd_pct": -38.47,
+      "avg_gross_exp_pct": 24.8,
+      "active_bars_pct": 60.9,
+      "total_turnover_x": 268.0
+    },
+    "years": {
+      "2024": 11.58,
+      "2025": -24.86,
+      "2026": 32.12
+    }
+  }
+}
