@@ -132,8 +132,9 @@ rg-fftflow/
 ├── paper_benchmark.py           # 3-seed 24h->8h benchmark (Task A returns & Task B log-volatility)
 ├── paper_economic_value.py      # 4-fold 1.71y walk-forward risk-sizing & fee-frontier benchmark
 ├── quant_lab/                   # 10-coin 2D AssetTimeRGFFTFlow, Group-Delay Surrogates & Schmitt-Trigger DMN lab
-├── multi_asset_bot.py           # Bot #2: Flow-free 10-coin Model M6/M7 Co-Shifted Schmitt-Trigger DMN runner
-├── a3_dmn_bot.py                # Bot #3: Flow-free single-asset BTC Setup A3 Coherent Group-Delay DMN runner
+├── four_bot_fleet.py            # Unified shared-memory 4-bot runner (#1 M6+2DFlow, #2 M6, #3 A3-BTC, #4 M7+2DFlow)
+├── multi_asset_bot.py           # 10-coin Model M6/M7 Co-Shifted DMN + optional 2D RG-FFTFlow CVaR_95 runner
+├── a3_dmn_bot.py                # Single-asset BTC Setup A3 Flow-Free Coherent Group-Delay DMN runner
 ├── train_m6_bot_model.py        # Trains 3-seed production Model M6 10-coin checkpoint (~24 KB)
 ├── train_a3_bot_model.py        # Trains 3-seed production Setup A3 BTC checkpoint (~24 KB)
 ├── ablation_benchmark.py        # 5-model controlled ablation (GBM -> Student-t -> RealNVP -> FFTFlow)
@@ -167,13 +168,14 @@ python3 -m venv .venv
 .venv/bin/python quant_lab/historic_full_benchmark.py
 .venv/bin/python quant_lab/deep_regime_nn.py
 
-# 4. Run Bot #1 (1D BTC Flow), Bot #2 (Model M6/M7 Flow-Free 10-Coin DMN), or Bot #3 (Setup A3 Flow-Free BTC DMN)
-.venv/bin/python train_strategy_models.py
-.venv/bin/python trading_bot.py --timeframe 2h --sizing binary --mode paper --capital-usd 1000 --fee-bps 3 --loop
-.venv/bin/python train_m6_bot_model.py
-.venv/bin/python multi_asset_bot.py --source coinbase --engine m6 --capital-usd 10000 --fee-bps 3 --loop
-.venv/bin/python train_a3_bot_model.py
-.venv/bin/python a3_dmn_bot.py --source coinbase --mode paper --capital-usd 1000 --fee-bps 3 --loop
+# 4. Run the Unified Shared-Memory 4-Bot Production Fleet (#1 M6+2DFlow, #2 M6, #3 A3-BTC, #4 M7+2DFlow)
+.venv/bin/python four_bot_fleet.py --source coinbase --capital-usd 10000 --fee-bps 3 --loop
+
+# Or invoke individual bots standalone:
+.venv/bin/python multi_asset_bot.py --source coinbase --engine m6 --use-2d-flow --state-prefix bot1_m6_2dflow --loop
+.venv/bin/python multi_asset_bot.py --source coinbase --engine m6 --state-prefix bot2_m6_flowfree --loop
+.venv/bin/python a3_dmn_bot.py --source coinbase --mode paper --capital-usd 10000 --fee-bps 3 --loop
+.venv/bin/python multi_asset_bot.py --source coinbase --engine m7 --use-2d-flow --state-prefix bot4_m7_2dflow --loop
 ```
 
 ---

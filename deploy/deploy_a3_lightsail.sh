@@ -12,7 +12,7 @@ if [[ -z "$HOST_IP" ]]; then
   HOST_IP="$("$AWS_BIN" lightsail get-instance --instance-name Ubuntu-1 --profile aws-bot --region us-east-1 --query 'instance.publicIpAddress' --output text)"
 fi
 
-echo "Deploying Bot #2 (m6-multi-asset-bot.service) & Bot #3 (a3-dmn-bot.service) to ubuntu@${HOST_IP} ..."
+echo "Deploying 4-Bot Shared-Memory Fleet (quant-fleet.service) to ubuntu@${HOST_IP} ..."
 ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new "ubuntu@${HOST_IP}" 'bash -s' <<'EOF'
 set -euo pipefail
 if [[ ! -d "$HOME/rg-fftflow/.git" ]]; then
@@ -30,14 +30,12 @@ if [[ ! -x ".venv/bin/python" ]]; then
   .venv/bin/pip install numpy pandas scipy matplotlib requests
 fi
 
-# Verify one-shot live Coinbase inference before enabling daemons
-.venv/bin/python multi_asset_bot.py --source coinbase --engine m6 --capital-usd 10000 --fee-bps 3
-.venv/bin/python a3_dmn_bot.py --source coinbase --mode paper --capital-usd 1000 --fee-bps 3
+# Verify one-shot live Coinbase inference across all 4 bots before enabling daemon
+.venv/bin/python four_bot_fleet.py --source coinbase --capital-usd 10000 --fee-bps 3
 
-sudo systemctl disable --now multi-asset-bot.service 2>/dev/null || true
-sudo cp deploy/m6-multi-asset-bot.service /etc/systemd/system/m6-multi-asset-bot.service
-sudo cp deploy/a3-dmn-bot.service /etc/systemd/system/a3-dmn-bot.service
+sudo systemctl disable --now fftflow-bot.service multi-asset-bot.service m6-multi-asset-bot.service a3-dmn-bot.service 2>/dev/null || true
+sudo cp deploy/quant-fleet.service /etc/systemd/system/quant-fleet.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now m6-multi-asset-bot.service a3-dmn-bot.service
-sudo systemctl status m6-multi-asset-bot.service a3-dmn-bot.service --no-pager -l
+sudo systemctl enable --now quant-fleet.service
+sudo systemctl status quant-fleet.service --no-pager -l
 EOF

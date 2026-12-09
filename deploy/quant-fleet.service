@@ -1,0 +1,16 @@
+[Unit]
+Description=RG-FFTFlow 4-Bot Shared-Memory Production Fleet (#1 M6+2DFlow, #2 M6-FlowFree, #3 A3-BTC, #4 M7+2DFlow)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rg-fftflow
+ExecStart=/home/ubuntu/rg-fftflow/.venv/bin/python /home/ubuntu/rg-fftflow/four_bot_fleet.py --source coinbase --capital-usd 10000 --fee-bps 3 --loop
+Restart=always
+RestartSec=30
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=multi-user.target

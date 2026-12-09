@@ -26,6 +26,8 @@ import pandas as pd
 import requests
 import torch
 
+from fftflow import AssetTimeRGFFTFlow
+from paper_economic_value import build_2h_diurnal_7ch_features
 from quant_lab.deep_regime_nn import CostAwareRegimeDMN
 from quant_lab.stage1_multi_asset import UNIVERSE, compute_causal_panel_signals
 from trading_bot import resample_completed_bars
@@ -88,7 +90,7 @@ def build_10asset_12ch_dmn_panel(
 
     for j, pair in enumerate(UNIVERSE):
         d = dfs_2h[pair].drop_duplicates("datetime").sort_values("datetime").set_index("datetime").reindex(btc_idx)
-        d["close"] = d["close"].ffill(limit=3).bfill()
+        d["close"] = d["close"].ffill().bfill()
         for c in ("open", "high", "low"):
             d[c] = d[c].fillna(d["close"])
         d["volume"] = np.maximum(d["volume"].fillna(0.0).to_numpy(dtype=np.float64), 0.0)
@@ -170,16 +172,61 @@ def step_independent_slots(clean_a_row: np.ndarray, vr_row: np.ndarray, prev_slo
     return cur
 
 
+def sample_latest_2d_flow_step1(
+    repo_root: Path, dfs_2h: Dict[str, pd.DataFrame], rv_latest: np.ndarray, num_samples: int = 384
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Samples `(num_samples, 10)` joint next-2h returns from `checkpoints/asset_time_rg_2h.pt`."""
+    ckpt_2d = repo_root / "checkpoints" / "asset_time_rg_2h.pt"
+    if not ckpt_2d.exists():
+        raise FileNotFoundError(f"Missing {ckpt_2d}; run `python quant_lab/stage2_asset_time_flow.py` first.")
+    btc_idx = pd.DatetimeIndex(dfs_2h[UNIVERSE[0]].drop_duplicates("datetime").sort_values("datetime")["datetime"])
+    x_latest = []
+    for pair in UNIVERSE:
+        d = dfs_2h[pair].drop_duplicates("datetime").sort_values("datetime").set_index("datetime").reindex(btc_idx)
+        d["close"] = d["close"].ffill().bfill()
+        for c in ("open", "high", "low"):
+            d[c] = d[c].fillna(d["close"])
+        d["volume"] = np.maximum(d["volume"].fillna(0.0).to_numpy(dtype=np.float64), 0.0)
+        sub = d.reset_index().rename(columns={"index": "datetime"})
+        x_latest.append(np.nan_to_num(build_2h_diurnal_7ch_features(sub, lookback=84, horizon=0)[-1], nan=0.0))
+
+    xb = torch.from_numpy(np.stack(x_latest, axis=0)[None, ...].astype(np.float32))  # (1, 10, 84, 7)
+    vb = torch.from_numpy(rv_latest[None, :, None].astype(np.float32))  # (1, 10, 1)
+    payload = torch.load(ckpt_2d, map_location="cpu", weights_only=False)
+    model = AssetTimeRGFFTFlow(**payload["model_config"])
+    model.load_state_dict(payload["state_dict"])
+    model.eval()
+    with torch.no_grad():
+        sims_s1 = model.sample_trajectories(xb, vb, num_samples=num_samples)[:, :, :, 0].squeeze(0).cpu().numpy()
+    return sims_s1, np.asarray(payload["va_sims_ref"], dtype=np.float32)
+
+
+def cvar95_direction_scale(weights: np.ndarray, sims_row: np.ndarray, va_sims_ref: np.ndarray) -> float:
+    """Direction-matched 2D Flow `CVaR_95` tail-risk multiplier in `[0.50, 1.02]`."""
+    pnl = sims_row @ weights
+    k = max(int(len(pnl) * 0.05), 1)
+    pred_cvar = float(max(-np.partition(pnl, k - 1)[:k].mean(), 1e-6))
+    pnl_va = va_sims_ref @ weights
+    kv = max(int(pnl_va.shape[1] * 0.05), 1)
+    va_cvars = -np.partition(pnl_va, kv - 1, axis=1)[:, :kv].mean(axis=1)
+    ref_cvar = float(max(np.percentile(va_cvars, 40), 1e-6))
+    return float(np.clip(ref_cvar / pred_cvar, 0.50, 1.02))
+
+
 def infer_m6_portfolio(
     repo_root: Path,
     dfs_2h: Dict[str, pd.DataFrame],
     engine: str = "m6",
+    use_2d_flow: bool = False,
     prev_slots: List[float] | None = None,
+    prev_base_w: List[float] | None = None,
+    prev_cvar_mult: float = 1.0,
     is_new_bar: bool = True,
     long_only: bool = False,
     warmup_bars: int = 96,
+    precomputed_2d: Tuple[np.ndarray, np.ndarray] | None = None,
 ) -> Dict[str, object]:
-    """Computes M6 (or M7 = 50% A3-BTC + 50% M6) 10-coin target weights and new persistent M6 slots."""
+    """Computes M6/M7 10-coin target weights with optional entry-locked 2D RG-FFTFlow CVaR_95 tail sizing."""
     m6_ckpt = repo_root / "checkpoints" / "m6_10coin_dmn_2h.pt"
     if not m6_ckpt.exists():
         raise FileNotFoundError(f"Missing {m6_ckpt}; run `python train_m6_bot_model.py` first.")
@@ -200,7 +247,7 @@ def infer_m6_portfolio(
     else:
         slots = np.asarray(prev_slots, dtype=np.float64)
 
-    w_tgt = slots.copy()
+    w_base = slots.copy()
     a3_btc_w = 0.0
     if engine == "m7":
         a3_ckpt = repo_root / "checkpoints" / "a3_coherent_dmn_2h.pt"
@@ -209,28 +256,45 @@ def infer_m6_portfolio(
         w_a3 = np.zeros(len(UNIVERSE), dtype=np.float64)
         w_a3[0] = a3_btc_w
         w_raw = 0.50 * w_a3 + 0.50 * slots
-        w_tgt = w_raw / max(1.0, float(np.sum(np.abs(w_raw))))
+        w_base = w_raw / max(1.0, float(np.sum(np.abs(w_raw))))
+
+    cvar_mult = 1.0
+    w_tgt = w_base.copy()
+    if use_2d_flow:
+        if float(np.sum(np.abs(w_base))) < 1e-6:
+            cvar_mult = 1.0
+        elif prev_base_w is None or len(prev_base_w) != len(UNIVERSE) or float(np.sum(np.abs(w_base - np.asarray(prev_base_w)))) > 0.03:
+            sims_row, va_ref = precomputed_2d if precomputed_2d is not None else sample_latest_2d_flow_step1(repo_root, dfs_2h, sig["rv"][-1])
+            cvar_mult = cvar95_direction_scale(w_base, sims_row, va_ref)
+        else:
+            cvar_mult = float(prev_cvar_mult)
+        w_sc = w_base * cvar_mult
+        g_sc = float(np.sum(np.abs(w_sc)))
+        w_tgt = w_sc / g_sc if g_sc > 1.0 else w_sc
 
     if long_only:
         w_tgt = np.maximum(w_tgt, 0.0)
 
+    eng_lbl = f"{engine.upper()}+2DFlow" if use_2d_flow else f"{engine.upper()}-FlowFree"
     return {
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "bar_close_utc": str(ts_idx[-1]),
-        "engine": engine.upper(),
+        "engine": eng_lbl,
         "spots": [float(x) for x in spot_10],
         "t_long_7d": [float(x) for x in sig["t_long"][-1]],
         "t_short_24h": [float(x) for x in sig["t_short"][-1]],
         "idio_z": [float(x) for x in sig["idio_score"][-1]],
         "dmn_actions": [round(float(x), 4) for x in clean_m6[-1]],
         "m6_slots": [round(float(x), 4) for x in slots],
+        "base_weights": [round(float(x), 4) for x in w_base],
+        "cvar_mult": round(float(cvar_mult), 4),
         "a3_btc_weight": round(a3_btc_w, 4),
         "target_weights": [round(float(x), 4) for x in w_tgt],
     }
 
 
-def load_m6_state(state_dir: Path, capital_usd: float) -> Dict[str, object]:
-    state_file = state_dir / "multi_asset_m6_state.json"
+def load_m6_state(state_dir: Path, capital_usd: float, state_prefix: str = "multi_asset_m6") -> Dict[str, object]:
+    state_file = state_dir / f"{state_prefix}_state.json"
     if state_file.exists():
         return json.loads(state_file.read_text())
     return {
@@ -238,6 +302,8 @@ def load_m6_state(state_dir: Path, capital_usd: float) -> Dict[str, object]:
         "peak_equity_usd": float(capital_usd),
         "current_weights": [0.0] * len(UNIVERSE),
         "m6_slots": None,
+        "base_weights": None,
+        "cvar_mult": 1.0,
         "last_spots": [0.0] * len(UNIVERSE),
         "last_bar_utc": "",
         "total_fees_usd": 0.0,
@@ -247,12 +313,17 @@ def load_m6_state(state_dir: Path, capital_usd: float) -> Dict[str, object]:
 
 
 def update_m6_paper_state(
-    state_dir: Path, st: Dict[str, object], dec: Dict[str, object], fee_bps: float, max_dd_kill_pct: float = 15.0
+    state_dir: Path,
+    st: Dict[str, object],
+    dec: Dict[str, object],
+    fee_bps: float,
+    state_prefix: str = "multi_asset_m6",
+    max_dd_kill_pct: float = 15.0,
 ) -> Dict[str, object]:
     """Marks 10-asset paper portfolio to market, enforces -15% MaxDD kill-switch, and logs CSV rebalances."""
     state_dir.mkdir(parents=True, exist_ok=True)
-    state_file = state_dir / "multi_asset_m6_state.json"
-    ledger_file = state_dir / "multi_asset_m6_trades.csv"
+    state_file = state_dir / f"{state_prefix}_state.json"
+    ledger_file = state_dir / f"{state_prefix}_trades.csv"
 
     eq = float(st["equity_usd"])
     prev_w = np.asarray(st["current_weights"], dtype=np.float64)
@@ -281,17 +352,17 @@ def update_m6_paper_state(
                 w.writerow(["timestamp_utc", "bar_close_utc", "engine", "turnover_l1", "gross_exp", "net_exp", "fee_usd", "equity_usd"])
             w.writerow([dec["timestamp_utc"], dec["bar_close_utc"], dec["engine"], round(turn, 4), round(float(np.sum(np.abs(tgt_w))), 4), round(float(np.sum(tgt_w)), 4), round(fee_usd, 4), round(eq, 2)])
 
-    st.update({"equity_usd": round(eq, 2), "peak_equity_usd": round(peak_eq, 2), "drawdown_pct": round(dd_pct, 3), "m6_slots": [0.0] * len(UNIVERSE) if halted else dec["m6_slots"], "last_spots": [float(x) for x in cur_px], "last_bar_utc": dec["bar_close_utc"], "halted": halted, "latest_decision": dec})
+    st.update({"equity_usd": round(eq, 2), "peak_equity_usd": round(peak_eq, 2), "drawdown_pct": round(dd_pct, 3), "m6_slots": [0.0] * len(UNIVERSE) if halted else dec["m6_slots"], "base_weights": [0.0] * len(UNIVERSE) if halted else dec.get("base_weights"), "cvar_mult": 1.0 if halted else float(dec.get("cvar_mult", 1.0)), "last_spots": [float(x) for x in cur_px], "last_bar_utc": dec["bar_close_utc"], "halted": halted, "latest_decision": dec})
     state_file.write_text(json.dumps(st, indent=2))
     return st
 
 
-def print_m6_report(dec: Dict[str, object], st: Dict[str, object]) -> None:
+def print_m6_report(dec: Dict[str, object], st: Dict[str, object], title: str = "Bot #2") -> None:
     eq = float(st["equity_usd"])
     w = np.asarray(st["current_weights"], dtype=np.float64)
     gross = float(np.sum(np.abs(w)))
     net = float(np.sum(w))
-    print(f"\n=== Bot #2 [{dec['engine']} Flow-Free 10-Asset Co-Shifted DMN] @ {dec['bar_close_utc']} ===")
+    print(f"\n=== {title} [{dec['engine']} | CVaR_Mult={dec.get('cvar_mult', 1.0):.3f}] @ {dec['bar_close_utc']} ===")
     print(f"{'Asset':<10} {'Spot ($)':>11} {'t_7d':>7} {'t_24h':>7} {'IdioZ':>7} {'DMN_Act':>8} {'M6_Slot':>8} {'Weight':>8} {'Target ($)':>11}")
     print("-" * 86)
     for j, pair in enumerate(UNIVERSE):
@@ -308,9 +379,11 @@ def print_m6_report(dec: Dict[str, object], st: Dict[str, object]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Bot #2 (Model M6/M7): Flow-Free 10-Coin Co-Shifted DMN Portfolio Bot")
+    parser = argparse.ArgumentParser(description="10-Coin Co-Shifted DMN Portfolio Bot (M6 / M7 + optional 2D RG-FFTFlow CVaR_95)")
     parser.add_argument("--source", choices=["coinbase", "local"], default="coinbase")
     parser.add_argument("--engine", choices=["m6", "m7"], default="m6", help="m6=10-coin Co-Shifted DMN; m7=50%% A3-BTC + 50%% M6")
+    parser.add_argument("--use-2d-flow", action="store_true", help="Enable entry-locked 2D RG-FFTFlow CVaR_95 tail sizing")
+    parser.add_argument("--state-prefix", default="multi_asset_m6", help="Prefix for JSON state and CSV ledger files")
     parser.add_argument("--capital-usd", type=float, default=10000.0)
     parser.add_argument("--fee-bps", type=float, default=3.0)
     parser.add_argument("--long-only", action="store_true")
@@ -328,12 +401,16 @@ def main() -> None:
     while True:
         try:
             dfs_2h = fetch_coinbase_10asset_2h(min_hours=560) if args.source == "coinbase" else load_local_10asset_2h(local_dir)
-            st = load_m6_state(state_dir, args.capital_usd)
+            st = load_m6_state(state_dir, args.capital_usd, state_prefix=args.state_prefix)
             last_closed = str(dfs_2h[UNIVERSE[0]]["datetime"].iloc[-1])
             is_new = (st["last_bar_utc"] != last_closed)
-            dec = infer_m6_portfolio(repo_root, dfs_2h, engine=args.engine, prev_slots=st.get("m6_slots"), is_new_bar=is_new, long_only=args.long_only)  # type: ignore[arg-type]
-            st = update_m6_paper_state(state_dir, st, dec, fee_bps=args.fee_bps)
-            print_m6_report(dec, st)
+            dec = infer_m6_portfolio(
+                repo_root, dfs_2h, engine=args.engine, use_2d_flow=args.use_2d_flow,
+                prev_slots=st.get("m6_slots"), prev_base_w=st.get("base_weights"),  # type: ignore[arg-type]
+                prev_cvar_mult=float(st.get("cvar_mult", 1.0)), is_new_bar=is_new, long_only=args.long_only,  # type: ignore[arg-type]
+            )
+            st = update_m6_paper_state(state_dir, st, dec, fee_bps=args.fee_bps, state_prefix=args.state_prefix)
+            print_m6_report(dec, st, title=args.state_prefix)
         except Exception as exc:
             print(f"[M6-BOT ERROR] {exc}")
             if not args.loop:
