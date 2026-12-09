@@ -14,6 +14,7 @@ checkpoints/*.pt
 !checkpoints/a3_coherent_dmn_2h.pt
 !checkpoints/m6_10coin_dmn_2h.pt
 !checkpoints/asset_time_rg_2h.pt
+!checkpoints/s4_equities_alpha_1d.pt
 outputs/*.png
 outputs/*.npz
 bot_state/

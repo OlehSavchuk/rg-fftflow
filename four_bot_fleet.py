@@ -76,12 +76,22 @@ def run_fleet_cycle(
     for r in rows:
         print(f"{r['bot']:<8} {r['strategy']:<18} {r['cvar_mult']:7.3f} {r['gross_pct']:7.2f}% {r['net_pct']:+8.2f}% {r['equity_usd']:12,.2f} {r['dd_pct']:6.2f}% {r['fees_usd']:9.2f} {r['rebalances']:7d}")
     print("-" * 92)
+    summary["weights_map"] = {
+        "bot1": load_m6_state(state_dir, capital_usd, "bot1_m6_2dflow")["current_weights"],
+        "bot2": load_m6_state(state_dir, capital_usd, "bot2_m6_flowfree")["current_weights"],
+        "bot3": [w_a3] + [0.0] * (len(UNIVERSE) - 1),
+        "bot4": load_m6_state(state_dir, capital_usd, "bot4_m7_2dflow")["current_weights"],
+    }
     return summary
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Shared-Memory 4-Bot Production Fleet Runner")
     parser.add_argument("--source", choices=["coinbase", "local"], default="coinbase")
+    parser.add_argument("--live-bot", choices=["none", "bot1", "bot2", "bot3", "bot4"], default="none", help="Route real-cash CCXT orders from selected bot")
+    parser.add_argument("--confirm-live", action="store_true", help="Mandatory safety flag when --live-bot != none")
+    parser.add_argument("--max-notional-usd", type=float, default=1000.0)
+    parser.add_argument("--spot-only", action="store_true", help="Execute on Spot markets instead of Perpetual Swaps")
     parser.add_argument("--capital-usd", type=float, default=10000.0)
     parser.add_argument("--fee-bps", type=float, default=3.0)
     parser.add_argument("--long-only", action="store_true")
@@ -96,9 +106,19 @@ def main() -> None:
     if not local_dir.exists():
         local_dir = repo_root / "data"
 
+    live_ccxt = None
+    if args.live_bot != "none":
+        if not args.confirm_live:
+            raise SystemExit("Refusing real-cash crypto orders without `--confirm-live`.")
+        from live_ccxt_multi import MultiAssetCCXTLiveBroker
+        live_ccxt = MultiAssetCCXTLiveBroker(repo_root, perps=(not args.spot_only), max_notional_usd=args.max_notional_usd)
+
     while True:
         try:
-            run_fleet_cycle(repo_root, state_dir, args.source, local_dir, args.capital_usd, args.fee_bps, args.long_only)
+            sm = run_fleet_cycle(repo_root, state_dir, args.source, local_dir, args.capital_usd, args.fee_bps, args.long_only or args.spot_only)
+            if live_ccxt is not None:
+                w_live = sm["weights_map"][args.live_bot]  # type: ignore[index]
+                print(f"  [LIVE CCXT -> {args.live_bot.upper()}]", live_ccxt.rebalance_10coin_weights(list(UNIVERSE), w_live))
         except Exception as exc:
             print(f"[FLEET ERROR] {exc}")
             if not args.loop:

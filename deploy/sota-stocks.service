@@ -1,0 +1,12 @@
+[Unit]
+Description=RG-FFTFlow US Equities Bots #5 (S2) & #6 (S4) Oneshot Rebalance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rg-fftflow
+EnvironmentFile=-/home/ubuntu/rg-fftflow/.env
+ExecStart=/home/ubuntu/rg-fftflow/.venv/bin/python /home/ubuntu/rg-fftflow/s2_s4_stocks_bot.py --source yahoo --mode paper --capital-usd 10000
+Environment="PYTHONUNBUFFERED=1"

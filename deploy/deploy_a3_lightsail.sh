@@ -30,12 +30,15 @@ if [[ ! -x ".venv/bin/python" ]]; then
   .venv/bin/pip install numpy pandas scipy matplotlib requests
 fi
 
-# Verify one-shot live Coinbase inference across all 4 bots before enabling daemon
+# Verify one-shot live inference across all 6 bots (4 Crypto + 2 US Stocks) before enabling daemons
 .venv/bin/python four_bot_fleet.py --source coinbase --capital-usd 10000 --fee-bps 3
+.venv/bin/python s2_s4_stocks_bot.py --source yahoo --mode paper --capital-usd 10000
 
 sudo systemctl disable --now fftflow-bot.service multi-asset-bot.service m6-multi-asset-bot.service a3-dmn-bot.service 2>/dev/null || true
 sudo cp deploy/quant-fleet.service /etc/systemd/system/quant-fleet.service
+sudo cp deploy/sota-stocks.service /etc/systemd/system/sota-stocks.service
+sudo cp deploy/sota-stocks.timer /etc/systemd/system/sota-stocks.timer
 sudo systemctl daemon-reload
-sudo systemctl enable --now quant-fleet.service
-sudo systemctl status quant-fleet.service --no-pager -l
+sudo systemctl enable --now quant-fleet.service sota-stocks.timer
+sudo systemctl status quant-fleet.service sota-stocks.timer --no-pager -l
 EOF

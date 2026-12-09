@@ -1,0 +1,10 @@
+[Unit]
+Description=Run US Equities Bots #5 (S2) & #6 (S4) Weekdays at 3:55 PM America/New_York (Zero Background RAM)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 15:55:00 America/New_York
+Persistent=true
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

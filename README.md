@@ -178,7 +178,11 @@ python3 -m venv .venv
 .venv/bin/python a3_dmn_bot.py --source coinbase --mode paper --capital-usd 10000 --fee-bps 3 --loop
 .venv/bin/python multi_asset_bot.py --source coinbase --engine m7 --use-2d-flow --state-prefix bot4_m7_2dflow --loop
 
-# 5. Reproduce the 50-Stock S&P 100 Multi-Pillar Neural Equity Engine & Figures (2022-2026 OOS)
+# 5. Run US Equities Bots #5 (S2) & #6 (S4) + Reproduce 50-Stock S&P 100 Benchmark (2022-2026 OOS)
+.venv/bin/python s2_s4_stocks_bot.py --source yahoo --mode paper --capital-usd 10000
+# Real-cash US Stocks (Alpaca) & Crypto (CCXT) once keys are added to `.env`:
+# .venv/bin/python s2_s4_stocks_bot.py --source yahoo --mode alpaca-live --live-strategy s4 --confirm-live --max-account-usd 1000
+# .venv/bin/python four_bot_fleet.py --source coinbase --live-bot bot4 --confirm-live --max-notional-usd 1000 --loop
 .venv/bin/python quant_lab/fetch_sota_equities.py
 .venv/bin/python quant_lab/sota_equities_engine.py
 .venv/bin/python quant_lab/make_sota_equities_figures.py

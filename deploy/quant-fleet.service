@@ -7,6 +7,7 @@ Wants=network-online.target
 Type=simple
 User=ubuntu
 WorkingDirectory=/home/ubuntu/rg-fftflow
+EnvironmentFile=-/home/ubuntu/rg-fftflow/.env
 ExecStart=/home/ubuntu/rg-fftflow/.venv/bin/python /home/ubuntu/rg-fftflow/four_bot_fleet.py --source coinbase --capital-usd 10000 --fee-bps 3 --loop
 Restart=always
 RestartSec=30
