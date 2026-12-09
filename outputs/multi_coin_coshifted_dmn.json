@@ -1,0 +1,155 @@
+{
+  "coherence_stats": {
+    "real_chronological": {
+      "alt_corr_abs_z_vsurge": 0.2819,
+      "alt_corr_signed_z_vsurge": 0.0131,
+      "mean_abs_secular_z": 0.01268
+    },
+    "uncoupled_group_delay": {
+      "alt_corr_abs_z_vsurge": 0.1256,
+      "alt_corr_signed_z_vsurge": -0.0112,
+      "mean_abs_secular_z": 0.00268
+    },
+    "coshifted_group_delay": {
+      "alt_corr_abs_z_vsurge": 0.2799,
+      "alt_corr_signed_z_vsurge": 0.012,
+      "mean_abs_secular_z": 0.00024
+    }
+  },
+  "mean_th_m5": [
+    1.8157016171349418,
+    1.4799984561072457
+  ],
+  "mean_th_m6": [
+    1.4485475884543526,
+    0.7674147221777176
+  ],
+  "results": {
+    "M0. 10-Coin Equal-Weight Buy & Hold": {
+      "oos_2024_2026": {
+        "net_cum_pct": -36.49,
+        "cagr_pct": -14.46,
+        "gross_cum_pct": -36.47,
+        "net_sharpe": 0.13,
+        "calmar": -0.19,
+        "max_dd_pct": -76.1,
+        "avg_gross_exp_pct": 100.0,
+        "active_bars_pct": 100.0,
+        "total_turnover_x": 1.0
+      },
+      "years": {
+        "2024": 87.04,
+        "2025": -39.93,
+        "2026": -43.51
+      }
+    },
+    "M2. 10-Coin Simple TSMOM (Rule)": {
+      "oos_2024_2026": {
+        "net_cum_pct": 38.58,
+        "cagr_pct": 11.88,
+        "gross_cum_pct": 76.12,
+        "net_sharpe": 0.52,
+        "calmar": 0.4,
+        "max_dd_pct": -29.91,
+        "avg_gross_exp_pct": 14.5,
+        "active_bars_pct": 32.0,
+        "total_turnover_x": 799.1
+      },
+      "years": {
+        "2024": 6.45,
+        "2025": -4.22,
+        "2026": 35.94
+      }
+    },
+    "M3. 10-Coin Chronological DMN": {
+      "oos_2024_2026": {
+        "net_cum_pct": 27.8,
+        "cagr_pct": 8.8,
+        "gross_cum_pct": 39.84,
+        "net_sharpe": 0.42,
+        "calmar": 0.27,
+        "max_dd_pct": -32.25,
+        "avg_gross_exp_pct": 23.3,
+        "active_bars_pct": 57.0,
+        "total_turnover_x": 300.0
+      },
+      "years": {
+        "2024": 20.76,
+        "2025": -15.41,
+        "2026": 25.1
+      }
+    },
+    "M4. 10-Coin Uncoupled Group-Delay DMN": {
+      "oos_2024_2026": {
+        "net_cum_pct": 1.15,
+        "cagr_pct": 0.39,
+        "gross_cum_pct": 9.9,
+        "net_sharpe": 0.19,
+        "calmar": 0.01,
+        "max_dd_pct": -48.84,
+        "avg_gross_exp_pct": 28.0,
+        "active_bars_pct": 65.7,
+        "total_turnover_x": 276.7
+      },
+      "years": {
+        "2024": 13.19,
+        "2025": -35.62,
+        "2026": 38.8
+      }
+    },
+    "M5. 10-Coin Antithetic Co-Shifted Sparse DMN": {
+      "oos_2024_2026": {
+        "net_cum_pct": 4.94,
+        "cagr_pct": 1.67,
+        "gross_cum_pct": 12.57,
+        "net_sharpe": 0.2,
+        "calmar": 0.06,
+        "max_dd_pct": -26.06,
+        "avg_gross_exp_pct": 10.5,
+        "active_bars_pct": 25.8,
+        "total_turnover_x": 234.0
+      },
+      "years": {
+        "2024": -8.33,
+        "2025": -7.73,
+        "2026": 24.07
+      }
+    },
+    "M6. 10-Coin Skew-Preserving Co-Shifted DMN": {
+      "oos_2024_2026": {
+        "net_cum_pct": 84.27,
+        "cagr_pct": 23.39,
+        "gross_cum_pct": 93.6,
+        "net_sharpe": 0.9,
+        "calmar": 0.94,
+        "max_dd_pct": -24.96,
+        "avg_gross_exp_pct": 19.8,
+        "active_bars_pct": 57.0,
+        "total_turnover_x": 164.7
+      },
+      "years": {
+        "2024": 42.47,
+        "2025": -8.72,
+        "2026": 41.68
+      }
+    },
+    "M7. 10-Coin Hierarchical PC1 + Co-Shifted DMN": {
+      "oos_2024_2026": {
+        "net_cum_pct": 73.54,
+        "cagr_pct": 20.87,
+        "gross_cum_pct": 80.05,
+        "net_sharpe": 1.05,
+        "calmar": 1.15,
+        "max_dd_pct": -18.11,
+        "avg_gross_exp_pct": 15.6,
+        "active_bars_pct": 57.4,
+        "total_turnover_x": 122.8
+      },
+      "years": {
+        "2024": 31.55,
+        "2025": -6.33,
+        "2026": 40.83
+      }
+    }
+  }
+}

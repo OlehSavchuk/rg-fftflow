@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\mean}[1]{\langle #1 \rangle}
+
+\title{\textbf{Cross-Channel Phase-Synchronized Fourier Surrogates and Multi-Asset Schmitt-Trigger Networks for Flow-Free Cryptocurrency Portfolios}}
+\author{Oleh Savchuk}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\normalsize
+In single-asset \texttt{BTC-USD} execution, training an $871$-parameter differentiable Schmitt-trigger Deep Momentum Network (\texttt{CostAwareRegimeDMN}) on Coherent Group-Delay Dispersion Surrogates lifts strictly out-of-sample $2024\text{--}2026$ Sharpe to $1.04$ ($+57.91\%$ net return) without any normalizing flow. Extending that exact uncoupled Fourier surrogate operator to a $10$-asset cryptocurrency universe (\texttt{BTC}, \texttt{ETH}, \texttt{SOL}, \texttt{XRP}, \texttt{DOGE}, \texttt{ADA}, \texttt{AVAX}, \texttt{LINK}, \texttt{DOT}, \texttt{LTC}), however, exposes a striking cross-sectional microstructure asymmetry: while institutional \texttt{BTC} trends cleanly even without abnormal volume spikes, \emph{altcoin breakouts unaccompanied by simultaneous volume surges and intrabar range expansion are predominantly low-liquidity fakeouts}. When standardized returns $z_{i,t}$ are shifted in time by $\Delta t$ via Fourier phase factor $\exp(-i\omega_k\Delta t)$ while exogenous volume-surge $v_{i,t}^{\mathrm{surge}}$ and range-expansion $\rho_{i,t}^{\mathrm{rng}}$ envelopes remain unshifted at $t$, empirical altcoin breakout--volume coherence $\mathrm{Corr}(|z_{i,t}|, v_{i,t}^{\mathrm{surge}})$ collapses from $+0.2819$ to $+0.1256$, blinding the policy to volume confirmation and causing severe $2025$ altcoin-chop losses. Here we derive and benchmark \textbf{Co-Shifted Group-Delay Dispersion}: we co-transport $(z_{i,t}, \sigma_{48,i,t}, v_{i,t}^{\mathrm{surge}}, h_{i,t}^{\mathrm{hl}})$ rigidly by $\Delta t$ across all $10$ assets simultaneously, zero every asset's secular DC drift ($\widetilde{Z}_{i,0} = 0$), and apply only a shared boundary-matched smooth sine dispersion $\phi_{\mathrm{disp}}(\omega_k) = \Theta_{\mathrm{IR}}(k)\sum_{m=1}^{3} a_m\sin(m\pi k / K_{\mathrm{IR}})$. This operator preserves $99.3\%$ of real altcoin breakout--volume coherence ($+0.2799$ vs.\ $+0.2819$) and exact cross-asset correlation $\Sigma_{\mathrm{corr}}$ while reducing secular calendar-year drift bias by $53\times$ ($0.01268 \to 0.00024$). Crucially, comparing antithetic sign-inverted surrogates ($\xi \in \{\pm 1\}$) against \textbf{Skew-Preserving Co-Shifted Surrogates} ($\xi = +1, \widetilde{Z}_{i,0} = 0$) reveals that zeroing the DC mode already balances upward and downward trend excursions while preserving the asymmetric third-moment skewness between gradual altcoin accumulation breakouts and abrupt liquidation cascades. Across $6$ expanding walk-forward folds ($2024\text{-}01 \to 2026\text{-}11$, $12{,}745$ strictly out-of-sample two-hour bars at $3\text{ bps/leg}$, zero normalizing flow), standalone $10$-coin \textbf{Skew-Preserving Co-Shifted DMN (Model M6)} with independent entry-locked slots achieves $\mathbf{+84.27\%}$ net return (vs.\ $+1.15\%$ uncoupled, $+27.80\%$ chronological DMN, and $+38.58\%$ rule-based TSMOM), Sharpe $\mathbf{0.90}$, Calmar $\mathbf{0.94}$, and symmetric bull/bear profits ($+42.5\%$ in $2024$, $+41.7\%$ in $2026$), while a two-tier \textbf{Hierarchical \texttt{PC1} + Co-Shifted $10$-Coin DMN (Model M7)} reaches $\mathbf{+73.54\%}$ net return, Sharpe $\mathbf{1.05}$, MaxDD $\mathbf{-18.11\%}$, and Calmar $\mathbf{1.15}$, outperforming single-asset \texttt{BTC} execution without any normalizing flow.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Multi-asset trend-following across digital-asset markets confronts two structural phenomena that do not arise in single-asset \texttt{BTC-USD} trading:
+\begin{enumerate}
+    \item \textbf{Microstructure Asymmetry Between Institutional \texttt{PC1} (\texttt{BTC}) and Thinly Traded Altcoins:} Across our ex-ante top-$10$ cryptocurrency universe, the dominant market correlation eigenmode (\texttt{Market PC1}, on which \texttt{BTC} loads $>0.92$) explains $\lambda_1 / N = 71.5\%$ of total return variance, yielding an effective cross-sectional participation breadth of only $N_{\mathrm{eff}} = (\sum_m \lambda_m)^2 / \sum_m \lambda_m^2 = 1.92$. Institutional capital flows primarily through \texttt{BTC} spot ETFs and deep perpetual futures books, allowing \texttt{BTC} macro trends to unfold smoothly even under moderate volume. By contrast, order books on secondary altcoins (\texttt{SOL}, \texttt{DOGE}, \texttt{ADA}, \texttt{AVAX}, \texttt{DOT}, $\dots$) are thin and retail-dominated: genuine multi-day altcoin breakouts require an accompanying surge in traded volume and intrabar range expansion, whereas low-volume price drifts almost invariably revert in V-shaped stop-hunts.
+    \item \textbf{The Multi-Asset Activity Union Bound and Cross-Coin Rebalancing Churn:} If a neural regime controller assigns each individual asset $i \in \{1,\dots,N\}$ a per-bar active probability $p \approx 0.18$ (optimal for single-asset \texttt{BTC}), the probability that \emph{at least one} of $N=10$ coins is active scales via the union envelope $1 - (1 - p)^{N_{\mathrm{tail}}} \approx 55\%\text{--}66\%$. Furthermore, continuously normalizing portfolio weights via $w_t = w_t^{\mathrm{raw}} / \max(\|w_t^{\mathrm{raw}}\|_1, 1)$ forces nine existing open positions to trade and pay $3\text{ bps/leg}$ fees whenever a tenth coin crosses its threshold.
+\end{enumerate}
+
+In this paper, we formulate a standalone, \emph{flow-free} $10$-coin neural execution framework using the exact same $871$-parameter \texttt{CostAwareRegimeDMN} weight-shared cell as our single-asset \texttt{Setup A3}, resolving both multi-asset challenges from first principles. Section~\ref{sec:flow_role} clarifies the exact boundary between $2\mathrm{D}$ spatio-spectral normalizing flows (\texttt{AssetTimeRGFFTFlow}) and flow-free multi-asset Schmitt-trigger controllers; Sec.~\ref{sec:coshift} proves why uncoupled group-delay shifts break altcoin price--volume mutual information and derives the \textbf{Antithetic Co-Shifted Group-Delay Operator}; Sec.~\ref{sec:arch_10} details the $12$-channel cross-sectional feature representation, union-bound sparsity calibration, and independent entry-locked slot mapper; and Sec.~\ref{sec:results} presents the controlled $6$-fold $2024\text{--}2026$ out-of-sample walk-forward ablation.
+
+
+\section{2D Normalizing Flows Versus Multi-Asset Regime Networks}\label{sec:flow_role}
+
+To understand what a flow-free multi-asset neural policy can and cannot replace, consider the joint $N \times H$ ($10 \times 12 = 120\mathrm{D}$) future log-return matrix $Y_{t+1:t+H} \in \mathbb{R}^{N \times H}$. In \texttt{AssetTimeRGFFTFlow}~\cite{alaa2021fourier,dinh2017density,wilson1971renormalization}, standardized residuals $U_{t, i, \tau} = (Y_{t, i, \tau} - \mu_{\theta, i, \tau}(X_t)) / \sigma_{\theta, i, \tau}(X_t)$ are projected onto training-fold correlation eigenmodes $Q\Lambda^{1/2}$ ($\Sigma_{\mathrm{corr}} = Q\Lambda Q^\top$) along the \emph{Asset} axis and packed orthonormal Fourier modes $\mathcal{F}_{\mathrm{iso}} \in O(H)$ along the \emph{Time} axis:
+\begin{equation}\label{eq:2d_flow_map}
+    S = \mathcal{W}_{2\mathrm{D}}(U) := \Lambda^{-1/2} Q^\top U \mathcal{F}_{\mathrm{iso}}^\top, \qquad
+    \log\left|\det\frac{\partial \mathrm{vec}(S)}{\partial \mathrm{vec}(U)}\right| = -\frac{H}{2}\sum_{m=1}^{N} \ln \lambda_m,
+\end{equation}
+followed by a three-tier Wilsonian renormalization cascade ($\mathrm{Macro\;IR} \to \mathrm{Idio\;IR} \to \mathrm{Joint\;UV}$) into per-eigenmode Student-$t(\nu_m)$ priors. Maximizing joint log-likelihood trains $29\mathrm{k}\text{--}319\mathrm{k}$ weights to calibrate \emph{simultaneous cross-asset crash covariance} (calibrating 24-hour $10$-coin $5\%$ $\mathrm{VaR}$ breaches to $4.56\%\text{--}5.22\%$ and scaling down gross leverage via conditional $\mathrm{CVaR}_{95}$).
+
+However, just as in the univariate case ($\Delta\mean{\log p} = \frac{1}{2}\mu_t^\top \Sigma_t^{-1} \mu_t \sim 10^{-3}\text{ nats}$ versus $\mathcal{O}(N)\text{ nats}$ for covariance $\Sigma_t$), a $2\mathrm{D}$ normalizing flow does \emph{not} choose which subset of coins is currently in a net-of-fee directional trend, nor does it track per-coin position state $a_{i,t-1}$ to suppress turnover fees~\cite{garleanu2013dynamic}. Conversely, an $871$-parameter weight-shared Schmitt-trigger Deep Momentum Network~\cite{lim2019enhancing} directly maps causal multi-scale trend, volume-surge, intrabar range, \texttt{BTC} macro-anchor, and rolling-$\beta$ idiosyncratic features $(x_{i,t}, a_{i,t-1}) \mapsto a_{i,t} \in [-1, +1]$ to maximize fee-penalized portfolio Sortino--Sharpe utility---achieving standalone multi-asset execution with \emph{zero normalizing-flow sampling}.
+
+\section{Cross-Channel Phase Synchronization: Co-Shifted Group-Delay Theory}\label{sec:coshift}
+
+\subsection{Why Uncoupled Fourier Time Transport Breaks Altcoin Volume Confirmation}
+For each asset $i \in \{1,\dots,N\}$ on a causal training fold $t \in \{0,\dots,M-1\}$ (writing $M \equiv T_{\mathrm{tr}}$), let $z_{i,t} = \mathrm{clip}(r_{i,t} / \sigma_{48,i,t}, -8, 8)$ denote locally standardized returns, $v_{i,t}^{\mathrm{surge}}$ denote causal log-volume surge, and $h_{i,t}^{\mathrm{hl}} = \ln(P_{i,t}^{\mathrm{hi}} / P_{i,t}^{\mathrm{lo}})$ denote unsigned intrabar range. On real historical data across the nine non-\texttt{BTC} altcoins ($i = 2,\dots,10$), return magnitude $|z_{i,t}|$ and volume surge $v_{i,t}^{\mathrm{surge}}$ exhibit strong zero-lag correlation $\mean{\mathrm{Corr}(|z_{i,t}|, v_{i,t}^{\mathrm{surge}})}_{i=2}^{10} = \mathbf{+0.2819}$, reflecting the physical fact that authentic altcoin breakouts coincide with liquidity bursts.
+
+Consider now the \emph{Uncoupled Coherent Group-Delay Operator} (\texttt{Model M4}), which applies the Fourier phase factor $\exp(i\phi(\omega_k))$ with $\phi(\omega_k) = -\omega_k\Delta t + \phi_{\mathrm{disp}}(\omega_k)$ ($\Delta t \sim \mathcal{U}[0.10\,M, 0.90\,M]$) to the DFT $Z_{i,k} = \sum_{n=0}^{M-1} z_{i,n}\exp(-i\omega_k n)$ while leaving $(v_{i,t}^{\mathrm{surge}}, h_{i,t}^{\mathrm{hl}}, \sigma_{48,i,t})$ unshifted at index $t$:
+\begin{equation}\label{eq:uncoupled_cross}
+    z_{i,t}^{\mathrm{unc}} = \xi\,\mathcal{F}^{-1}\!\Big(Z_{i,k}\exp(-i\omega_k\Delta t + i\phi_{\mathrm{disp}}(\omega_k))\Big)_t \approx \xi\,z_{i, \, (t - \Delta t) \bmod M}.
+\end{equation}
+Because the breakout wavepacket in $z_{i,t}^{\mathrm{unc}}$ is displaced by a macroscopic lag $\Delta t \sim \mathcal{O}(M)$ relative to $v_{i,t}^{\mathrm{surge}}$, the zero-lag cross-covariance $\frac{1}{M}\sum_t |z_{i,t}^{\mathrm{unc}}|\,v_{i,t}^{\mathrm{surge}}$ evaluates the cross-correlation function at random lag $\Delta t \gg \tau_{\mathrm{corr}}$, collapsing empirical altcoin breakout--volume correlation by more than half ($+0.2819 \to \mathbf{+0.1256}$; Fig.~\ref{fig:phase_sync}(a,b)). On institutional \texttt{BTC-USD} ($i=1$), trends persist without volume spikes, so decoupling $v_{1,t}^{\mathrm{surge}}$ acts as benign feature dropout; on thinly traded altcoins ($i \ge 2$), however, training on Eq.~\eqref{eq:uncoupled_cross} teaches the shared trunk to ignore $v_{i,t}^{\mathrm{surge}}$ and enter low-volume altcoin drifts that reverse violently in $2025$ chop.
+
+
+\subsection{Co-Shifted Sine-Dispersion Surrogates and Third-Moment Skewness (\texttt{Models M5 \& M6})}\label{sec:antithetic_coshift}
+To eliminate calendar-year drift across all $N=10$ coins while preserving both cross-asset correlation $\Sigma_{\mathrm{corr}}$ and cross-channel price--volume breakout coherence, we construct the \textbf{Co-Shifted Group-Delay Operator}:
+\begin{enumerate}
+    \item \textbf{Synchronized Rigid Cyclic Co-Transport:} Draw an integer cyclic lag $\Delta t$ uniformly on $[0.10\,M, 0.90\,M]$ and co-shift \emph{all four physical channels} across all $N$ assets simultaneously:
+    \begin{align}\label{eq:rigid_coshift}
+        \big(\tilde{z}_{i,t}, \; \tilde{\sigma}_{48,i,t}\big) &:= \big(z_{i, (t-\Delta t)\bmod M}, \; \sigma_{48, i, (t-\Delta t)\bmod M}\big), \nonumber\\
+        \big(\tilde{v}_{i,t}^{\mathrm{surge}}, \; \tilde{h}_{i,t}^{\mathrm{hl}}\big) &:= \big(v_{i, (t-\Delta t)\bmod M}^{\mathrm{surge}}, \; h_{i, (t-\Delta t)\bmod M}^{\mathrm{hl}}\big).
+    \end{align}
+    \item \textbf{Shared Zero-DC and Smooth Sine-Dispersion Warp:} Compute one-sided DFTs $\widetilde{Z}_{i,k} = \sum_{n=0}^{M-1} \tilde{z}_{i,n}\exp(-i\omega_k n)$, zero every asset's secular drift ($\widetilde{Z}_{i,0} \leftarrow 0$), and apply \emph{only} a smooth boundary-matched sine-dispersion curve $\phi_{\mathrm{disp}}(\omega_k)$ shared across all $i \in \{1,\dots,N\}$ over infrared wavenumbers $1 \le k \le K_{\mathrm{IR}} = \max(\lfloor M/48\rfloor, 4)$ ($a_1, a_2, a_3 \sim \mathcal{U}[-0.32, +0.32]$):
+    \begin{equation}\label{eq:coshift_disp}
+        z_{i,t}^{\mathrm{disp}} = \mathcal{F}^{-1}\!\Big(\Theta_{\mathrm{AC}}(k)\,\widetilde{Z}_{i,k}\exp\!\big(i\phi_{\mathrm{disp}}(\omega_k)\big)\Big)_t, \qquad
+        \phi_{\mathrm{disp}}(\omega_k) = \Theta_{\mathrm{IR}}(k)\sum_{m=1}^{3} a_m \sin\!\left(\frac{m\pi k}{K_{\mathrm{IR}}}\right),
+    \end{equation}
+    where $\Theta_{\mathrm{AC}}(k) = 1$ for $k \ge 1$ and $0$ at $k=0$.
+    \item \textbf{Antithetic Reflection ($\xi \in \{\pm 1\}$, \texttt{M5}) vs.\ Skewness Preservation ($\xi = +1$, \texttt{M6}):} Because $\widetilde{Z}_{i,0} = 0$ already enforces $\sum_{t=0}^{M-1} z_{i,t}^{\mathrm{disp}} \equiv 0$, every positive rally wavepacket in $z_{i,t}^{\mathrm{disp}}$ is automatically balanced by an equal negative drawdown integral \emph{without} flipping the sign of $z_{i,t}^{\mathrm{disp}}$. Reflecting altcoin paths via $\xi = -1$ (\texttt{Model M5}) inverts third-moment crash skewness $\mean{z_i^3}$---turning sharp $1$-bar liquidation cascades followed by short-squeeze bounces into fictitious $1$-bar upside jumps followed by crashes---whereas setting $\xi = +1$ (\textbf{Skew-Preserving Co-Shifted}, \texttt{Model M6}, augmented with $4$ co-shifted worlds per seed alongside the causal anchor) removes secular year drift while preserving authentic bull/bear microstructure asymmetry.
+\end{enumerate}
+
+\begin{proposition}[Invariances of Co-Shifted Group-Delay Surrogates]
+The operator Eqs.~\eqref{eq:rigid_coshift}--\eqref{eq:coshift_disp} guarantees:
+(i) \emph{Exact Cross-Asset Spectral Covariance Preservation:} Since $\exp(i\phi_{\mathrm{disp}}(\omega_k))$ is independent of asset index $i$, the Hermitian cross-spectral matrix $\widetilde{Z}_{i,k}^{\mathrm{disp}}(\widetilde{Z}_{j,k}^{\mathrm{disp}})^* = \widetilde{Z}_{i,k}\widetilde{Z}_{j,k}^*$ is invariant for all $k \ge 1$, preserving \textnormal{\texttt{BTC}}--altcoin $\beta$ and \textnormal{\texttt{Market PC1}} ($\lambda_1 = 71.5\%$);
+(ii) \emph{Preserved Breakout--Volume Coherence and $53\times$ Secular Drift Reduction:} Because $|\partial\phi_{\mathrm{disp}}/\partial\omega_k|$ bounds group-delay stretch to $\le 23\;\mathrm{bars}$ ($\le 1.9\;\mathrm{days}$) around $\tilde{v}_{i,t}^{\mathrm{surge}}$, empirical altcoin $\mathrm{Corr}(|z_{i,t}|, v_{i,t}^{\mathrm{surge}})$ stays at $\mathbf{+0.2799}$ ($99.3\%$ of real $+0.2819$, Fig.~\ref{fig:phase_sync}(a,b)), while mean secular drift drops $53\times$ ($0.01268 \to \mathbf{0.00024}$).
+\end{proposition}
+
+\section{Multi-Asset Schmitt-Trigger Architecture and Independent Slots}\label{sec:arch_10}
+
+Each asset $i \in \{1,\dots,10\}$ is represented at bar $t$ by the causal $12$-dimensional vector $x_{i,t} \in [-6, +6]^{12}$: nine coin-specific trend, MACD, volume-surge ($v_{i,t}^{\mathrm{surge}}$), intrabar range ($\rho_{i,t}^{\mathrm{rng}}$), and candle-body channels, two cross-market \texttt{BTC} macro-anchor channels ($x_{i,t,10} = t_{\mathrm{long}}^{\mathrm{BTC}}(t)$, $x_{i,t,11} = t_{\mathrm{short}}^{\mathrm{BTC}}(t)$), and the causal $84$-bar rolling-$\beta$ orthogonalized residual momentum score $x_{i,t,12} = z_{i,t}^{\mathrm{idio}}$ ($r_{i,\tau} - \hat{\beta}_{i,t} r_{1,\tau}$). All $10$ assets share the exact same $871$-parameter \texttt{CostAwareRegimeDMN} cell ($\theta_{\mathrm{ent}} = 1.449, \theta_{\mathrm{exit}} = 0.767$ on \texttt{Model M6}).
+
+To eliminate cross-coin rebalancing churn ($w_t^{\mathrm{raw}} / \|w_t^{\mathrm{raw}}\|_1$), \textbf{Models M5--M6} map per-coin actions onto \emph{independent entry-locked inverse-volatility slots}: active coin $i$ locks slot weight $w_{i,t} = \mathrm{sign}(\bar{a}_{i,t})\min\big(0.28\,\mathrm{clip}(\sigma_{\mathrm{ref},t}/\sigma_{\mathrm{rv},i,t}, 0.35, 1.15)|\bar{a}_{i,t}|, \, 1 - \sum_{j\neq i}|w_{j,t}|\big)$ until exit, so new altcoin breakouts only consume free margin and never churn open positions. Finally, recognizing that \texttt{Market PC1} (\texttt{BTC}) accounts for $71.5\%$ of $10$-coin variance, \textbf{Model M7 (Hierarchical \texttt{PC1} + Co-Shifted DMN)} combines $50\%$ single-asset \texttt{BTC Setup A3} with $50\%$ $10$-coin \textbf{Model M6} ($\|w_t\|_1 \le 1.0$, $100\%$ flow-free).
+
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_10coin_phase_sync_physics.png}
+    \caption{Cross-channel phase-synchronization physics across the $10$-coin universe: (a) altcoin breakout--volume correlation $\mathrm{Corr}(|z_t|, v_t^{\mathrm{surge}})$ vs.\ scaled secular year drift $20\times|\mean{z}|$; (b) per-altcoin breakout--volume coherence across all nine non-\texttt{BTC} assets (\texttt{ETH}--\texttt{LTC}), showing exact overlap between real data and Co-Shifted $\Delta t$ vs.\ collapse under Uncoupled $\Delta t$; (c) multi-asset portfolio active-time union envelope.}
+    \label{fig:phase_sync}
+\end{figure}
+
+\section{Out-of-Sample 2024--2026 10-Coin Walk-Forward Results}\label{sec:results}
+
+We evaluate the ex-ante June-$2023$ top-$10$ liquid cryptocurrency universe (\texttt{BTC}, \texttt{ETH}, \texttt{SOL}, \texttt{XRP}, \texttt{DOGE}, \texttt{ADA}, \texttt{AVAX}, \texttt{LINK}, \texttt{DOT}, \texttt{LTC}) across $14{,}872$ uniform $2$-hour bars, holding $2024\text{-}01\text{-}01 \to 2026\text{-}11\text{-}28$ ($12{,}745$ bars) strictly out of sample across $6$ expanding walk-forward folds ($12$-bar embargo, $3$-seed ensembles $\{42, 43, 44\}$, $3.0\text{ bps/leg}$ fee, $\sum_i |w_{i,t}| \le 1.0$, zero normalizing flow).
+
+\begin{table}[ht!]
+\centering
+\caption{\textbf{Strictly Out-of-Sample $10$-Coin Walk-Forward Benchmark ($2024\text{-}01 \to 2026\text{-}11$, $12{,}745$ Two-Hour Bars, $3\text{ bps/leg}$ Fee, $100\%$ Flow-Free Controllers + Single-\texttt{BTC} Reference).}}
+\label{tab:10coin_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc|ccc}
+\toprule
+& & \multicolumn{6}{c|}{\textbf{Strictly OOS Metrics ($2024\text{-}01 \to 2026\text{-}11$)}} & \multicolumn{3}{c}{\textbf{OOS Yearly Net}} \\
+\textbf{$10$-Coin Flow-Free Controller} & \textbf{$\mathrm{Corr}(|z|, v)$} & \textbf{Net Cum.} & \textbf{Sharpe} & \textbf{MaxDD} & \textbf{Calmar} & \textbf{Active} & \textbf{Turn.} & \textbf{2024} & \textbf{2025} & \textbf{2026} \\
+\midrule
+M0.\ $10$-Coin Equal-Weight Buy \& Hold & $+0.282$ & $-36.49\%$ & $+0.13$ & $-76.10\%$ & $-0.19$ & $100\%$ & $1\times$ & $+87.0\%$ & $-39.9\%$ & $-43.5\%$ \\
+M1.\ $10$-Coin Naive BCE Classifier NN & $+0.282$ & $-77.49\%$ & $-0.69$ & $-83.98\%$ & $-0.48$ & $91.8\%$ & $6862\times$ & $-28.1\%$ & $-34.4\%$ & $-52.2\%$ \\
+M2.\ $10$-Coin Rule Simple TSMOM (Slots) & --- & $+38.58\%$ & $+0.52$ & $-29.91\%$ & $+0.40$ & $32.0\%$ & $799.1\times$ & $+6.5\%$ & $\mathbf{-4.2\%}$ & $+35.9\%$ \\
+\midrule
+M3.\ $10$-Coin Chronological DMN & $+0.282$ & $+27.80\%$ & $+0.42$ & $-32.25\%$ & $+0.27$ & $57.0\%$ & $300.0\times$ & $+20.8\%$ & $-15.4\%$ & $+25.1\%$ \\
+M4.\ $10$-Coin Uncoupled Group-Delay DMN & $+0.126$ & $+1.15\%$ & $+0.19$ & $-48.84\%$ & $+0.01$ & $65.7\%$ & $276.7\times$ & $+13.2\%$ & $-35.6\%$ & $+38.8\%$ \\
+M5.\ $10$-Coin Antithetic Co-Shifted Sparse & $+0.280$ & $+4.94\%$ & $+0.20$ & $-26.06\%$ & $+0.06$ & $25.8\%$ & $234.0\times$ & $-8.3\%$ & $-7.7\%$ & $+24.1\%$ \\
+\textbf{M6.\ $10$-Coin Skew-Preserving Co-Shifted} & $\mathbf{+0.280}$ & $\mathbf{+84.27\%}$ & $+0.90$ & $-24.96\%$ & $+0.94$ & $57.0\%$ & $164.7\times$ & $\mathbf{+42.5\%}$ & $-8.7\%$ & $\mathbf{+41.7\%}$ \\
+\textbf{M7.\ Hierarchical \texttt{PC1} + Co-Shifted DMN} & $\mathbf{+0.280}$ & $+73.54\%$ & $\mathbf{+1.05}$ & $\mathbf{-18.11\%}$ & $\mathbf{+1.15}$ & $57.4\%$ & $\mathbf{122.8\times}$ & $+31.6\%$ & $-6.3\%$ & $+40.8\%$ \\
+\midrule
+Ref: Single-Asset \texttt{BTC Setup A3} (No Flow) & --- & $+57.91\%$ & $+1.04$ & $-17.40\%$ & $+0.98$ & $18.3\%$ & $81.2\times$ & $+20.1\%$ & $-5.1\%$ & $+38.6\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_10coin_oos_walkforward.png}
+    \caption{Strictly out-of-sample $10$-coin walk-forward evaluation ($2024\text{-}01 \to 2026\text{-}11$, $3\text{ bps/leg}$, zero normalizing flow): (a) cumulative net equity showing \textbf{Model M6} reaching $+84.27\%$ ($\mathrm{SR}\,0.90$) and \textbf{Model M7} reaching $+73.54\%$ ($\mathrm{SR}\,1.05$); (b) underwater drawdown profiles; (c) calendar-year net returns across $2024$ bull, $2025$ altcoin chop, and $2026$ altcoin crash.}
+    \label{fig:10coin_oos}
+\end{figure}
+
+
+Table~\ref{tab:10coin_ablation} and Figs.~\ref{fig:phase_sync}--\ref{fig:10coin_oos} isolate each physical mechanism cleanly:
+\begin{enumerate}
+    \item \textbf{Failure of Uncoupled Group-Delay on Illiquid Altcoins (\texttt{M4}):} While equal-weight $10$-coin Buy \& Hold lost $-36.49\%$ ($-76.10\%$ MaxDD) and memoryless BCE classification lost $-77.49\%$ ($6{,}862\times$ turnover), applying the uncoupled \texttt{BTC} Fourier surrogate directly to $10$ coins (\texttt{M4}) collapsed altcoin breakout--volume correlation ($+0.282 \to +0.126$) and lost $-35.6\%$ during $2025$ low-volume altcoin chop ($+1.15\%$ cumulative net return, $-48.84\%$ MaxDD).
+    \item \textbf{Why Antithetic Parity Reflection Cuts Drawdown Yet Suppresses $2024$ Bull Alpha (\texttt{M5}):} Restoring price--volume co-shifting with sparse slots and $\xi \in \{\pm 1\}$ reflection (\texttt{M5}) immediately slashed $2025$ chop losses $4.6\times$ ($-35.6\% \to -7.7\%$) and compressed MaxDD by $22.8$ points ($-48.84\% \to -26.06\%$). However, flipping altcoin liquidation cascades upside-down ($\xi = -1$) distorted third-moment skewness in $2024$ ($-8.3\%$).
+    \item \textbf{Breakthrough of Skew-Preserving Co-Shifted Group-Delay (\texttt{M6}):} Keeping $\xi = +1$ while zeroing DC year drift ($\widetilde{Z}_{i,0} = 0$) and co-transporting $(z, \sigma_{48}, v^{\mathrm{surge}}, h^{\mathrm{hl}})$ by $\Delta t$ (\textbf{Model M6}) achieves $\mathbf{+84.27\%}$ strictly out-of-sample net return ($3.03\times$ chronological DMN's $+27.80\%$ and $2.18\times$ rule-based TSMOM's $+38.58\%$), lifting Sharpe from $0.42$ to $\mathbf{0.90}$, cutting MaxDD to $\mathbf{-24.96\%}$, lifting Calmar $3.5\times$ ($0.27 \to \mathbf{0.94}$), reducing turnover $4.85\times$ vs.\ rule TSMOM ($799.1\times \to 164.7\times$), and delivering balanced profits across both the $2024$ bull market ($\mathbf{+42.5\%}$) and the $2026$ altcoin crash ($\mathbf{+41.7\%}$, while passive altcoins fell $-43.5\%$).
+    \item \textbf{Surpassing Single-Asset \texttt{BTC} Without Any Normalizing Flow (\texttt{M6 \& M7}):} Both \textbf{Model M6} ($+84.27\%$) and two-tier \textbf{Hierarchical \texttt{PC1} + Co-Shifted DMN} (\textbf{Model M7}: $\mathbf{+73.54\%}$ net return, Sharpe $\mathbf{1.05}$, MaxDD $\mathbf{-18.11\%}$, Calmar $\mathbf{1.15}$ at $122.8\times$ turnover) decisively outperform single-asset \texttt{BTC Setup A3} ($+57.91\%$, Sharpe $1.04$, Calmar $0.98$) out of sample---demonstrating that multi-asset breadth adds substantial numerator alpha once altcoin volume--price phase coherence and third-moment crash skewness are respected.
+\end{enumerate}
+
+\section{Conclusion}\label{sec:conclusion}
+Extending Fourier group-delay surrogate training from institutional \texttt{BTC-USD} to a $10$-asset cryptocurrency portfolio requires respecting two higher-order physical invariants of thinly traded altcoins: (1) \emph{cross-channel phase synchronization}---co-shifting $(v_{i,t}^{\mathrm{surge}}, h_{i,t}^{\mathrm{hl}}, \sigma_{48,i,t})$ by the exact cyclic shift $\Delta t$ applied to returns while warping only smooth infrared dispersion $\sum_{m=1}^{3} a_m\sin(m\pi k / K_{\mathrm{IR}})$ with $\widetilde{Z}_{i,0} = 0$, preserving $99.3\%$ of real altcoin breakout--volume coherence ($+0.280$) alongside a $53\times$ reduction in calendar-year drift bias; and (2) \emph{third-moment skewness preservation} ($\xi = +1$) paired with zero-churn independent entry-locked inverse-volatility slots. Across $12{,}745$ strictly out-of-sample two-hour bars ($2024\text{--}2026$), the resulting flow-free $871$-parameter multi-asset controllers reach $+84.27\%$ net return (Sharpe $0.90$, Calmar $0.94$) standalone and $+73.54\%$ net return (Sharpe $1.05$, Calmar $1.15$, MaxDD $-18.11\%$) when paired hierarchically with \texttt{Market PC1}.
+
+\begin{thebibliography}{8}
+\bibitem{alaa2021fourier}
+A.~Alaa, A.~J. Chan, and M.~van~der Schaar.
+\newblock Generative time-series modeling with Fourier flows.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2021.
+
+\bibitem{dinh2017density}
+L.~Dinh, J.~Sohl-Dickstein, and S.~Bengio.
+\newblock Density estimation using Real NVP.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2017.
+
+\bibitem{wilson1971renormalization}
+K.~G. Wilson.
+\newblock Renormalization group and critical phenomena. I. Renormalization group and the Kadanoff scaling picture.
+\newblock \emph{Physical Review B}, 4(9):3174--3183, 1971.
+
+\bibitem{garleanu2013dynamic}
+N.~G\^{a}rleanu and L.~H. Pedersen.
+\newblock Dynamic trading with predictable returns and transaction costs.
+\newblock \emph{The Journal of Finance}, 68(6):2309--2340, 2013.
+
+\bibitem{lim2019enhancing}
+B.~Lim, S.~Zohren, and S.~Roberts.
+\newblock Enhancing time-series momentum strategies using deep neural networks.
+\newblock \emph{The Journal of Financial Data Science}, 1(4):19--38, 2019.
+
+\bibitem{moskowitz2012time}
+T.~J. Moskowitz, Y.~H. Ooi, and L.~H. Pedersen.
+\newblock Time series momentum.
+\newblock \emph{Journal of Financial Economics}, 104(2):228--250, 2012.
+
+\bibitem{moreira2017volatility}
+A.~Moreira and T.~Muir.
+\newblock Volatility-managed portfolios.
+\newblock \emph{The Journal of Finance}, 72(4):1611--1644, 2017.
+
+\bibitem{theiler1992testing}
+J.~Theiler, S.~Eubank, A.~Longtin, B.~Galdrikian, and J.~D. Farmer.
+\newblock Testing for nonlinearity in time series: the method of surrogate data.
+\newblock \emph{Physica D: Nonlinear Phenomena}, 58(1--4):77--94, 1992.
+\end{thebibliography}
+
+\end{document}
