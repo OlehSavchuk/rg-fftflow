@@ -1,0 +1,423 @@
+{
+  "universe": [
+    "SPY",
+    "AAPL",
+    "TSLA",
+    "BRK-B",
+    "NVDA",
+    "MSFT",
+    "AMZN",
+    "META",
+    "JPM",
+    "XOM"
+  ],
+  "daily_2022_2026": {
+    "n_eff": 3.21,
+    "pc1_pct": 52.5,
+    "coherence": {
+      "real_chronological": {
+        "alt_corr_abs_z_vsurge": 0.3301,
+        "alt_corr_signed_z_vsurge": -0.0196,
+        "mean_abs_secular_z": 0.06294
+      },
+      "uncoupled_group_delay": {
+        "alt_corr_abs_z_vsurge": 0.1096,
+        "alt_corr_signed_z_vsurge": -0.0075,
+        "mean_abs_secular_z": 0.00584
+      },
+      "coshifted_group_delay": {
+        "alt_corr_abs_z_vsurge": 0.3254,
+        "alt_corr_signed_z_vsurge": -0.0178,
+        "mean_abs_secular_z": 0.00162
+      }
+    },
+    "results": {
+      "E0a. SPY (S&P 500) Buy & Hold": {
+        "oos": {
+          "net_cum_pct": 53.82,
+          "cagr_pct": 9.23,
+          "net_sharpe": 0.59,
+          "max_dd_pct": -24.47,
+          "calmar": 0.38,
+          "avg_gross_pct": 100.0,
+          "turnover_x": 1.0
+        },
+        "years": {
+          "2022": -19.0,
+          "2023": 25.98,
+          "2024": 25.26,
+          "2025": 18.21,
+          "2026": 1.75
+        }
+      },
+      "E0b. 10-Stock Equal-Weight B&H": {
+        "oos": {
+          "net_cum_pct": 124.75,
+          "cagr_pct": 18.07,
+          "net_sharpe": 0.84,
+          "max_dd_pct": -31.85,
+          "calmar": 0.57,
+          "avg_gross_pct": 100.0,
+          "turnover_x": 1.0
+        },
+        "years": {
+          "2022": -30.9,
+          "2023": 72.36,
+          "2024": 50.6,
+          "2025": 20.93,
+          "2026": 3.55
+        }
+      },
+      "E1. 10-Stock Simple TSMOM (Rule L/S)": {
+        "oos": {
+          "net_cum_pct": -12.31,
+          "cagr_pct": -2.66,
+          "net_sharpe": -0.41,
+          "max_dd_pct": -15.57,
+          "calmar": -0.17,
+          "avg_gross_pct": 18.4,
+          "turnover_x": 97.0
+        },
+        "years": {
+          "2022": -3.97,
+          "2023": -2.43,
+          "2024": 6.37,
+          "2025": -12.05,
+          "2026": 0.03
+        }
+      },
+      "E2. SPY Setup A3 (Group-Delay DMN L/S)": {
+        "oos": {
+          "net_cum_pct": -4.74,
+          "cagr_pct": -0.99,
+          "net_sharpe": -0.15,
+          "max_dd_pct": -14.65,
+          "calmar": -0.07,
+          "avg_gross_pct": 18.7,
+          "turnover_x": 21.4
+        },
+        "years": {
+          "2022": -0.88,
+          "2023": -0.53,
+          "2024": 4.26,
+          "2025": -9.32,
+          "2026": 2.18
+        }
+      },
+      "E3. 10-Stock Chronological DMN (L/S)": {
+        "oos": {
+          "net_cum_pct": 9.66,
+          "cagr_pct": 1.91,
+          "net_sharpe": 0.26,
+          "max_dd_pct": -17.95,
+          "calmar": 0.11,
+          "avg_gross_pct": 42.6,
+          "turnover_x": 43.8
+        },
+        "years": {
+          "2022": -4.02,
+          "2023": 12.62,
+          "2024": 9.06,
+          "2025": -7.09,
+          "2026": 0.1
+        }
+      },
+      "E4. 10-Stock Uncoupled Group-Delay DMN": {
+        "oos": {
+          "net_cum_pct": -8.19,
+          "cagr_pct": -1.74,
+          "net_sharpe": -0.25,
+          "max_dd_pct": -16.37,
+          "calmar": -0.11,
+          "avg_gross_pct": 21.8,
+          "turnover_x": 24.6
+        },
+        "years": {
+          "2022": -2.9,
+          "2023": 1.0,
+          "2024": 1.45,
+          "2025": -7.59,
+          "2026": -0.15
+        }
+      },
+      "E5. 10-Stock Model M6 Co-Shifted (L/S)": {
+        "oos": {
+          "net_cum_pct": 0.54,
+          "cagr_pct": 0.11,
+          "net_sharpe": 0.05,
+          "max_dd_pct": -7.91,
+          "calmar": 0.01,
+          "avg_gross_pct": 16.1,
+          "turnover_x": 13.2
+        },
+        "years": {
+          "2022": 0.91,
+          "2023": -0.36,
+          "2024": 2.23,
+          "2025": -3.53,
+          "2026": 1.38
+        }
+      },
+      "E6. 10-Stock M6 + 2D RG-FFTFlow (Bot #1)": {
+        "oos": {
+          "net_cum_pct": 1.17,
+          "cagr_pct": 0.24,
+          "net_sharpe": 0.09,
+          "max_dd_pct": -7.87,
+          "calmar": 0.03,
+          "avg_gross_pct": 14.4,
+          "turnover_x": 14.4
+        },
+        "years": {
+          "2022": 1.06,
+          "2023": 0.33,
+          "2024": 3.1,
+          "2025": -4.17,
+          "2026": 0.98
+        }
+      },
+      "E7. 10-Stock M7 + 2D RG-FFTFlow (Bot #4)": {
+        "oos": {
+          "net_cum_pct": 0.05,
+          "cagr_pct": 0.01,
+          "net_sharpe": 0.02,
+          "max_dd_pct": -9.59,
+          "calmar": 0.0,
+          "avg_gross_pct": 16.2,
+          "turnover_x": 17.3
+        },
+        "years": {
+          "2022": 0.54,
+          "2023": -0.33,
+          "2024": 3.87,
+          "2025": -4.96,
+          "2026": 1.13
+        }
+      },
+      "E8. 10-Stock M6 Long-Only Rotation": {
+        "oos": {
+          "net_cum_pct": 5.26,
+          "cagr_pct": 1.06,
+          "net_sharpe": 0.32,
+          "max_dd_pct": -6.65,
+          "calmar": 0.16,
+          "avg_gross_pct": 14.9,
+          "turnover_x": 11.5
+        },
+        "years": {
+          "2022": 0.02,
+          "2023": 3.41,
+          "2024": 2.92,
+          "2025": -2.21,
+          "2026": 1.11
+        }
+      },
+      "E9. Core-Satellite (50% SPY + 50% Bot #1)": {
+        "oos": {
+          "net_cum_pct": 27.01,
+          "cagr_pct": 5.03,
+          "net_sharpe": 0.58,
+          "max_dd_pct": -12.77,
+          "calmar": 0.39,
+          "avg_gross_pct": 57.2,
+          "turnover_x": 7.7
+        },
+        "years": {
+          "2022": -8.81,
+          "2023": 12.63,
+          "2024": 13.79,
+          "2025": 6.9,
+          "2026": 1.62
+        }
+      }
+    }
+  },
+  "hourly_2025_2026": {
+    "n_eff": 4.617,
+    "pc1_pct": 40.06,
+    "coherence": {
+      "real_chronological": {
+        "alt_corr_abs_z_vsurge": 0.28,
+        "alt_corr_signed_z_vsurge": -0.0005,
+        "mean_abs_secular_z": 0.03038
+      },
+      "uncoupled_group_delay": {
+        "alt_corr_abs_z_vsurge": 0.071,
+        "alt_corr_signed_z_vsurge": -0.0197,
+        "mean_abs_secular_z": 0.00493
+      },
+      "coshifted_group_delay": {
+        "alt_corr_abs_z_vsurge": 0.2772,
+        "alt_corr_signed_z_vsurge": 0.0007,
+        "mean_abs_secular_z": 0.00135
+      }
+    },
+    "results": {
+      "E0a. SPY (S&P 500) Buy & Hold": {
+        "oos": {
+          "net_cum_pct": 22.59,
+          "cagr_pct": 11.14,
+          "net_sharpe": 0.72,
+          "max_dd_pct": -19.43,
+          "calmar": 0.57,
+          "avg_gross_pct": 100.0,
+          "turnover_x": 1.0
+        },
+        "years": {
+          "2025": 16.08,
+          "2026": 5.59
+        }
+      },
+      "E0b. 10-Stock Equal-Weight B&H": {
+        "oos": {
+          "net_cum_pct": 27.38,
+          "cagr_pct": 13.38,
+          "net_sharpe": 0.71,
+          "max_dd_pct": -22.25,
+          "calmar": 0.6,
+          "avg_gross_pct": 100.0,
+          "turnover_x": 1.0
+        },
+        "years": {
+          "2025": 19.65,
+          "2026": 6.44
+        }
+      },
+      "E1. 10-Stock Simple TSMOM (Rule L/S)": {
+        "oos": {
+          "net_cum_pct": -15.89,
+          "cagr_pct": -8.59,
+          "net_sharpe": -1.43,
+          "max_dd_pct": -16.07,
+          "calmar": -0.53,
+          "avg_gross_pct": 14.4,
+          "turnover_x": 222.1
+        },
+        "years": {
+          "2025": -11.59,
+          "2026": -4.87
+        }
+      },
+      "E2. SPY Setup A3 (Group-Delay DMN L/S)": {
+        "oos": {
+          "net_cum_pct": -6.84,
+          "cagr_pct": -3.61,
+          "net_sharpe": -0.53,
+          "max_dd_pct": -9.44,
+          "calmar": -0.38,
+          "avg_gross_pct": 14.6,
+          "turnover_x": 36.4
+        },
+        "years": {
+          "2025": -6.26,
+          "2026": -0.62
+        }
+      },
+      "E3. 10-Stock Chronological DMN (L/S)": {
+        "oos": {
+          "net_cum_pct": -7.18,
+          "cagr_pct": -3.79,
+          "net_sharpe": -0.44,
+          "max_dd_pct": -10.88,
+          "calmar": -0.35,
+          "avg_gross_pct": 29.5,
+          "turnover_x": 61.2
+        },
+        "years": {
+          "2025": -7.03,
+          "2026": -0.16
+        }
+      },
+      "E4. 10-Stock Uncoupled Group-Delay DMN": {
+        "oos": {
+          "net_cum_pct": -14.1,
+          "cagr_pct": -7.58,
+          "net_sharpe": -0.93,
+          "max_dd_pct": -17.89,
+          "calmar": -0.42,
+          "avg_gross_pct": 26.8,
+          "turnover_x": 66.8
+        },
+        "years": {
+          "2025": -11.31,
+          "2026": -3.15
+        }
+      },
+      "E5. 10-Stock Model M6 Co-Shifted (L/S)": {
+        "oos": {
+          "net_cum_pct": -9.41,
+          "cagr_pct": -5.0,
+          "net_sharpe": -1.02,
+          "max_dd_pct": -12.11,
+          "calmar": -0.41,
+          "avg_gross_pct": 14.4,
+          "turnover_x": 36.4
+        },
+        "years": {
+          "2025": -6.51,
+          "2026": -3.1
+        }
+      },
+      "E6. 10-Stock M6 + 2D RG-FFTFlow (Bot #1)": {
+        "oos": {
+          "net_cum_pct": -8.1,
+          "cagr_pct": -4.29,
+          "net_sharpe": -1.21,
+          "max_dd_pct": -10.88,
+          "calmar": -0.39,
+          "avg_gross_pct": 11.5,
+          "turnover_x": 38.7
+        },
+        "years": {
+          "2025": -4.58,
+          "2026": -3.7
+        }
+      },
+      "E7. 10-Stock M7 + 2D RG-FFTFlow (Bot #4)": {
+        "oos": {
+          "net_cum_pct": -6.05,
+          "cagr_pct": -3.19,
+          "net_sharpe": -0.95,
+          "max_dd_pct": -7.54,
+          "calmar": -0.42,
+          "avg_gross_pct": 12.0,
+          "turnover_x": 33.1
+        },
+        "years": {
+          "2025": -4.7,
+          "2026": -1.42
+        }
+      },
+      "E8. 10-Stock M6 Long-Only Rotation": {
+        "oos": {
+          "net_cum_pct": 0.14,
+          "cagr_pct": 0.07,
+          "net_sharpe": 0.04,
+          "max_dd_pct": -3.58,
+          "calmar": 0.02,
+          "avg_gross_pct": 8.3,
+          "turnover_x": 17.1
+        },
+        "years": {
+          "2025": -2.14,
+          "2026": 2.33
+        }
+      },
+      "E9. Core-Satellite (50% SPY + 50% Bot #1)": {
+        "oos": {
+          "net_cum_pct": 7.0,
+          "cagr_pct": 3.57,
+          "net_sharpe": 0.48,
+          "max_dd_pct": -9.33,
+          "calmar": 0.38,
+          "avg_gross_pct": 55.3,
+          "turnover_x": 19.9
+        },
+        "years": {
+          "2025": 5.74,
+          "2026": 1.18
+        }
+      }
+    }
+  }
+}

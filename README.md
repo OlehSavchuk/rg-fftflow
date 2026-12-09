@@ -13,6 +13,7 @@
 * **2D Multi-Asset Spatio-Spectral & Neural Regime Paper:** [*Spatio-Spectral Renormalization-Group Normalizing Flows for Multi-Asset Market Distributions and Tail-Managed Portfolios* (`paper/paper_2d_asset_time_rg_fftflow.pdf`)](paper/paper_2d_asset_time_rg_fftflow.pdf)
 * **Standalone Flow-Free Neural Regime & Group-Delay Surrogate Paper (`Setup A3`):** [*Flow-Free Neural Regime Execution via Differentiable Schmitt-Trigger Networks and Coherent Group-Delay Fourier Surrogates* (`paper/paper_a3_coherent_dmn.pdf`)](paper/paper_a3_coherent_dmn.pdf)
 * **Standalone 10-Coin Phase-Synchronized Co-Shifted DMN Paper (`Models M6/M7`):** [*Cross-Channel Phase-Synchronized Fourier Surrogates and Multi-Asset Schmitt-Trigger Networks for Flow-Free Cryptocurrency Portfolios* (`paper/paper_10coin_coshifted_dmn.pdf`)](paper/paper_10coin_coshifted_dmn.pdf)
+* **Standalone S&P 100 Quantitative Stock Engine & Plain-English Guide (`SOTA Equities`):** [*Quantitative Stock Investing From First Principles: A Plain-English and Mathematical Guide to Our Multi-Pillar S&P 100 Neural Engine* (`paper/paper_sota_equities_guide.pdf`)](paper/paper_sota_equities_guide.pdf)
 
 ![Multi-Seed 24h-to-8h Benchmark Summary](paper/figures/paper_benchmark_figure.png)
 

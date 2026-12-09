@@ -1,0 +1,216 @@
+{
+  "n_eff_50": 4.8,
+  "pc1_50_pct": 44.15,
+  "results": {
+    "S0a. S&P 500 (SPY) Buy & Hold": {
+      "oos_2022_2026": {
+        "net_cum_pct": 61.53,
+        "cagr_pct": 10.23,
+        "net_sharpe": 0.64,
+        "max_dd_pct": -24.47,
+        "calmar": 0.42,
+        "avg_gross_pct": 100.0,
+        "turnover_x": 1.0
+      },
+      "years": {
+        "2022": -19.0,
+        "2023": 25.98,
+        "2024": 25.26,
+        "2025": 18.21,
+        "2026": 6.84
+      }
+    },
+    "S0b. 50-Stock S&P 100 Equal-Weight B&H": {
+      "oos_2022_2026": {
+        "net_cum_pct": 73.14,
+        "cagr_pct": 11.79,
+        "net_sharpe": 0.79,
+        "max_dd_pct": -21.56,
+        "calmar": 0.55,
+        "avg_gross_pct": 100.0,
+        "turnover_x": 1.0
+      },
+      "years": {
+        "2022": -10.84,
+        "2023": 26.1,
+        "2024": 19.01,
+        "2025": 17.46,
+        "2026": 10.1
+      }
+    },
+    "S1. Naive Short-Term (5d) Momentum": {
+      "oos_2022_2026": {
+        "net_cum_pct": 30.8,
+        "cagr_pct": 5.6,
+        "net_sharpe": 0.42,
+        "max_dd_pct": -23.3,
+        "calmar": 0.24,
+        "avg_gross_pct": 100.0,
+        "turnover_x": 313.9
+      },
+      "years": {
+        "2022": -10.1,
+        "2023": 16.73,
+        "2024": 14.12,
+        "2025": 6.52,
+        "2026": 2.51
+      }
+    },
+    "S1b. Raw 12-1m Price Momentum (No Beta Strip)": {
+      "oos_2022_2026": {
+        "net_cum_pct": 103.54,
+        "cagr_pct": 15.52,
+        "net_sharpe": 0.98,
+        "max_dd_pct": -19.8,
+        "calmar": 0.78,
+        "avg_gross_pct": 100.0,
+        "turnover_x": 23.7
+      },
+      "years": {
+        "2022": 4.34,
+        "2023": 7.6,
+        "2024": 34.51,
+        "2025": 13.41,
+        "2026": 18.78
+      }
+    },
+    "S2. 12-1m Residual Momentum (Skip 1m)": {
+      "oos_2022_2026": {
+        "net_cum_pct": 112.9,
+        "cagr_pct": 16.58,
+        "net_sharpe": 1.06,
+        "max_dd_pct": -18.02,
+        "calmar": 0.92,
+        "avg_gross_pct": 100.0,
+        "turnover_x": 23.9
+      },
+      "years": {
+        "2022": 3.57,
+        "2023": 15.31,
+        "2024": 35.28,
+        "2025": 16.28,
+        "2026": 13.26
+      }
+    },
+    "S3. Multi-Pillar Neural Top-12 (100% Eq)": {
+      "oos_2022_2026": {
+        "net_cum_pct": 111.3,
+        "cagr_pct": 16.4,
+        "net_sharpe": 1.06,
+        "max_dd_pct": -18.86,
+        "calmar": 0.87,
+        "avg_gross_pct": 100.0,
+        "turnover_x": 27.5
+      },
+      "years": {
+        "2022": -0.06,
+        "2023": 11.17,
+        "2024": 35.79,
+        "2025": 24.68,
+        "2026": 12.27
+      }
+    },
+    "S4. SOTA Long-Only (Neural + VIX/BIL/GLD)": {
+      "oos_2022_2026": {
+        "net_cum_pct": 103.47,
+        "cagr_pct": 15.51,
+        "net_sharpe": 1.05,
+        "max_dd_pct": -17.58,
+        "calmar": 0.88,
+        "avg_gross_pct": 100.0,
+        "turnover_x": 30.3
+      },
+      "years": {
+        "2022": -0.42,
+        "2023": 11.17,
+        "2024": 35.79,
+        "2025": 20.49,
+        "2026": 12.27
+      }
+    },
+    "S5. SOTA Vol-Targeted 1.2x Institutional": {
+      "oos_2022_2026": {
+        "net_cum_pct": 118.91,
+        "cagr_pct": 17.24,
+        "net_sharpe": 1.0,
+        "max_dd_pct": -20.72,
+        "calmar": 0.83,
+        "avg_gross_pct": 133.8,
+        "turnover_x": 36.9
+      },
+      "years": {
+        "2022": -1.82,
+        "2023": 11.98,
+        "2024": 42.53,
+        "2025": 22.46,
+        "2026": 13.99
+      }
+    }
+  },
+  "latest_date": "2026-12-07",
+  "latest_eq_gate_pct": 100.0,
+  "latest_gld_pct": 0.0,
+  "latest_bil_pct": 0.0,
+  "latest_holdings": [
+    [
+      "KO",
+      12.43,
+      0.912
+    ],
+    [
+      "PFE",
+      10.33,
+      0.581
+    ],
+    [
+      "UNP",
+      9.61,
+      0.483
+    ],
+    [
+      "CVX",
+      9.09,
+      0.778
+    ],
+    [
+      "JNJ",
+      8.8,
+      0.87
+    ],
+    [
+      "XOM",
+      8.14,
+      0.548
+    ],
+    [
+      "MRK",
+      7.47,
+      0.781
+    ],
+    [
+      "BMY",
+      7.4,
+      0.36
+    ],
+    [
+      "LLY",
+      7.26,
+      0.576
+    ],
+    [
+      "COP",
+      6.96,
+      0.588
+    ],
+    [
+      "LMT",
+      6.61,
+      0.502
+    ],
+    [
+      "SLB",
+      5.89,
+      0.172
+    ]
+  ]
+}

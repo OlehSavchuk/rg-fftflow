@@ -7,6 +7,7 @@ build/
 dist/
 .pytest_cache/
 data/*.csv
+data/*/*.csv
 data/*.parquet
 quant_lab/data/*.csv
 checkpoints/*.pt
