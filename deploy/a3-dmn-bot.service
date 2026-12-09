@@ -1,0 +1,16 @@
+[Unit]
+Description=RG-FFTFlow Bot #3 (A3): Flow-Free Coherent Group-Delay Schmitt-Trigger DMN BTC Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/rg-fftflow
+ExecStart=/home/ubuntu/rg-fftflow/.venv/bin/python /home/ubuntu/rg-fftflow/a3_dmn_bot.py --source coinbase --mode paper --capital-usd 1000 --fee-bps 3 --loop
+Restart=always
+RestartSec=30
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=multi-user.target

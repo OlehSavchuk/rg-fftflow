@@ -11,6 +11,7 @@
 📄 **Research Papers:**
 * **1D Intraday Trajectory & Execution Paper:** [*Renormalization-Group Spectral Normalizing Flows for Intraday Market Distributions and Volatility-Managed Execution* (`paper/main.pdf`)](paper/main.pdf)
 * **2D Multi-Asset Spatio-Spectral & Neural Regime Paper:** [*Spatio-Spectral Renormalization-Group Normalizing Flows for Multi-Asset Market Distributions and Tail-Managed Portfolios* (`paper/paper_2d_asset_time_rg_fftflow.pdf`)](paper/paper_2d_asset_time_rg_fftflow.pdf)
+* **Standalone Flow-Free Neural Regime & Group-Delay Surrogate Paper (`Setup A3`):** [*Flow-Free Neural Regime Execution via Differentiable Schmitt-Trigger Networks and Coherent Group-Delay Fourier Surrogates* (`paper/paper_a3_coherent_dmn.pdf`)](paper/paper_a3_coherent_dmn.pdf)
 
 ![Multi-Seed 24h-to-8h Benchmark Summary](paper/figures/paper_benchmark_figure.png)
 
@@ -162,10 +163,12 @@ python3 -m venv .venv
 .venv/bin/python quant_lab/historic_full_benchmark.py
 .venv/bin/python quant_lab/deep_regime_nn.py
 
-# 4. Run 1D single-asset or 2D 10-asset CVaR_95 paper execution bots
+# 4. Run Bot #1 (1D BTC Flow), Bot #2 (2D 10-Asset CVaR_95 Flow), or Bot #3 (A3 Flow-Free Group-Delay DMN)
 .venv/bin/python train_strategy_models.py
 .venv/bin/python trading_bot.py --timeframe 2h --sizing binary --mode paper --capital-usd 1000 --fee-bps 3 --loop
 .venv/bin/python multi_asset_bot.py --source local
+.venv/bin/python train_a3_bot_model.py
+.venv/bin/python a3_dmn_bot.py --source coinbase --mode paper --capital-usd 1000 --fee-bps 3 --loop
 ```
 
 ---
