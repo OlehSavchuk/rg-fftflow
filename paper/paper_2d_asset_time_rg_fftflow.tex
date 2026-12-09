@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newtheorem{proposition}{Proposition}
+
+\title{\textbf{Spatio-Spectral Renormalization-Group Normalizing Flows for\\Multi-Asset Market Distributions and Tail-Managed Portfolios}}
+\author{Oleh Savchuk}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\normalsize
+Probabilistic risk management of multi-asset trading portfolios requires modeling the joint multi-horizon return tensor $Y_{t+1:t+H} \in \mathbb{R}^{N \times H}$ across $N$ correlated assets and $H$ future steps. Standard univariate normalizing flows model each asset marginally, implicitly assuming cross-asset forecast errors cancel at rate $1/\sqrt{N}$ and severely underestimating simultaneous liquidation drawdowns ($24.38\%$ empirical breach rate on a nominal $5.00\%$ 10-asset $\mathrm{VaR}$). Conversely, applying a naive two-dimensional Fast Fourier Transform across $(\text{Asset}, \text{Time})$ violates cross-sectional permutation invariance because asset index ordering is arbitrary. We introduce \textbf{AssetTimeRGFFTFlow}, a conditional heteroskedastic normalizing flow over $\mathbb{R}^{N \times H}$ ($10 \times 12 = 120\text{D}$) that pairs each axis with its natural orthogonal geometry: training-fold correlation eigenmode whitening along the \emph{Asset} axis and an exact isometric Real Fast Fourier Transform (\texttt{RealFFT}) along the \emph{Time} axis, coupled through a three-tier Wilsonian renormalization-group (RG) energy cascade ($\text{Macro IR} \to \text{Idio IR} \to \text{Joint UV}$) over per-eigenmode heavy-tailed Student-$t$ innovations. Across expanding walk-forward experiments on $14{,}872$ two-hour candles ($2023\text{--}2026$) spanning an ex-ante top-10 cryptocurrency universe, \textbf{AssetTimeRGFFTFlow} improves $120\text{D}$ joint out-of-sample log-likelihood by $+69.9\text{ nats}$ over pooled $1\text{D}$ spectral flows, cuts cross-sectional dispersion CRPS by $3.1\times$, and calibrates 24-hour 10-asset $5\%$ $\mathrm{VaR}$ breaches to $4.56\%$--$5.22\%$. Furthermore, a $10\times$ parameter-compression study ($\approx 30\text{k}$ vs.\ $319\text{k}$ weights) reveals that bottlenecked $2\text{D}$ spectral flows eliminate finite-sample UV overfitting, achieving the best 24-hour basket CRPS ($176.0\text{ bps}$) and matching $319\text{k}$ RG-flow trading performance ($+44.5\%$ net return, $0.90$ Calmar). Finally, we benchmark rule-based TSMOM against an $871$-parameter differentiable Schmitt-trigger Deep Momentum Network (\textbf{CostAwareRegimeDMN}) trained end-to-end on fee-penalized Sortino--Sharpe utility, showing that learned hysteresis plus \texttt{1D RG-Flow} lifts $2024\text{--}2026$ out-of-sample \texttt{BTC} Sharpe from $0.30$ to $\mathbf{1.03}$ (Calmar $0.11 \to \mathbf{1.00}$, MaxDD $-28.5\% \to \mathbf{-11.7\%}$), whereas systemic eigenmode dominance ($\lambda_1 = 71.5\%$, $N_{\mathrm{eff}} = 1.92$) and $2025$ altcoin mean-reversion favor zero-hysteresis rule-based exits across the 10-coin basket while preserving $2.7\times$ $3.4$-year Calmar gains ($0.90$ vs.\ $0.33$) under $2\text{D}$ flow tail budgeting.
+\end{abstract}
+
+\section{Introduction}
+Quantitative portfolio construction in high-volatility digital-asset and futures markets hinges on an explicit separation between \emph{directional alpha signals}---such as Time-Series Momentum (TSMOM)~\cite{moskowitz2012time} and residual Cross-Sectional Momentum (XSMOM)~\cite{jegadeesh1993returns,blitz2011residual}---and \emph{forward-looking risk budgeting}~\cite{moreira2017volatility}. While univariate spectral normalizing flows~\cite{alaa2021fourier} provide exact trajectory likelihoods and well-calibrated single-asset volatility forecasts, scaling generative risk models from a single benchmark (\texttt{BTC-USD}) to an $N$-asset portfolio exposes three fundamental challenges:
+\begin{enumerate}
+    \item \textbf{The Marginal Independence Fallacy:} Modeling $N$ assets via independent or weight-pooled $1\text{D}$ normalizing flows implies a factorized joint density $p(Y \mid X) = \prod_{i=1}^{N} p_i(y^{(i)} \mid X_i)$. During market-wide deleveraging cascades, cross-asset correlations approach unity; a factorized model underpredicts basket variance by a factor of $\approx 1 + (N-1)\bar{\rho}$, leading to catastrophic portfolio Value-at-Risk ($\mathrm{VaR}$) and Expected Shortfall ($\mathrm{CVaR}$) underestimation.
+    \item \textbf{Geometric Asymmetry Between Assets and Time:} Along the temporal horizon $\tau \in \{1,\dots,H\}$, observations form a uniformly spaced, causal, shift-equivariant sequence where the Discrete Fourier Transform (DFT) separates smooth multi-hour drift (\emph{Infrared}, IR) from microstructure noise (\emph{Ultraviolet}, UV). Along the asset axis $i \in \{1,\dots,N\}$, however, index labels (\texttt{BTC}, \texttt{ETH}, \texttt{SOL}, $\dots$) carry no spatial metric or periodic boundary; permuting asset columns arbitrarily scrambles naive $2\text{D}$ DFT wavenumbers.
+    \item \textbf{High-Dimensional Finite-Sample Overfitting:} At $2$-hour resolution, $3.4$ years of market history yields only $T \approx 14{,}872$ timestamps (and $T_{\mathrm{train}} \approx 2{,}100$--$7{,}400$ in expanding walk-forward folds) to learn a $D = N \times H = 120$-dimensional conditional distribution. Unconstrained $120\text{D}$ coupling networks memorize transient high-frequency cross-coin correlations that fail out of sample.
+\end{enumerate}
+
+\paragraph{Contributions.}
+(1) We propose \textbf{AssetTimeRGFFTFlow}, a joint conditional normalizing flow on $\mathbb{R}^{N \times H}$ combining permutation-equivariant cross-asset attention with an exact Kronecker basis transform $W_{\mathrm{asset}} \otimes \mathcal{F}_{\mathrm{iso}}$ (correlation eigenmode whitening across assets and isometric \texttt{RealFFT} across time).
+(2) Extending Wilsonian renormalization~\cite{wilson1971renormalization} to a two-dimensional $(\text{Eigenmode}, \text{Frequency})$ lattice, we introduce a three-tier block-triangular cascade ($\text{Macro IR} \to \text{Idio IR} \to \text{Joint UV}$) and establish a finite-sample duality between explicit RG scale separation and $10\times$ parameter bottlenecking ($\approx 30\text{k}$ weights).
+(3) We design a scale-invariant, direction-matched conditional $\mathrm{CVaR}_{95}$ sizing rule compatible with both directional TSMOM slots and beta-neutral residual XSMOM spreads without inducing intra-trend fee churn.
+(4) Through a $3.4$-year expanding walk-forward study, we reconcile why multi-asset $2\text{D}$ flows dramatically improve joint likelihood, portfolio $\mathrm{VaR}$ calibration, and drawdown-adjusted Calmar ($0.90$ vs.\ $0.33$), while effective cross-sectional rank collapse ($N_{\mathrm{eff}} = 1.92$) explains their modest raw Sharpe margin over single-asset \texttt{BTC + 1D Flow}.
+(5) We formalize why maximum-likelihood normalizing flows and binary cross-entropy classifiers cannot directly output low-turnover directional regimes, and introduce an $871$-parameter differentiable Schmitt-trigger Deep Momentum Network (\textbf{CostAwareRegimeDMN}) with optional $\mathbb{Z}_2$ bull--bear sign equivariance that triples single-asset \texttt{BTC} out-of-sample Sharpe ($0.30 \to 1.03$) when paired with \texttt{1D RG-Flow} risk sizing while revealing the hysteresis--whipsaw boundary on mean-reverting altcoins.
+
+\section{Spatio-Spectral Model Architecture}
+
+\subsection{Cross-Asset Spectral-Temporal Attention Encoder}
+At decision bar $t$, let $X_t \in \mathbb{R}^{N \times L \times C}$ denote causal lookback tensors of length $L=84$ ($7$ days of $2\text{h}$ bars) and $C=7$ channels per asset $i \in \{1,\dots,N\}$ (volatility-standardized log-return, Parkinson high--low range, candle body ratio, z-scored log-volume, EMA momentum, and UTC diurnal $\sin/\cos$ harmonics), paired with causal realized volatility anchors $\sigma_{\mathrm{rv}, t} \in \mathbb{R}_{+}^{N \times 1}$.
+
+To avoid $\mathcal{O}(N^2 L)$ parameter growth, a weight-shared dilated $\mathrm{Conv1D}\text{--}\mathrm{GRU}$ and low-pass historical \texttt{RealFFT} encoder maps each asset's history (concatenated with a learnable embedding $e_i \in \mathbb{R}^{E}$) into token $h_{t, i}^{(0)} \in \mathbb{R}^{d}$. A pre-norm Multi-Head Self-Attention block across the $N$ asset tokens,
+\begin{equation}
+    \tilde{H}_t = H_t^{(0)} + \mathrm{MHA}\!\big(\mathrm{LN}(H_t^{(0)})\big), \qquad H_t = \tilde{H}_t + \mathrm{FFN}(\tilde{H}_t) \in \mathbb{R}^{N \times d},
+\end{equation}
+captures cross-asset lead--lag spillovers (e.g.\ \texttt{BTC} volatility impulses propagating into high-beta altcoins) while preserving permutation equivariance across non-anchor coins. Pooling the market-anchor token $h_{t,1}$ (\texttt{BTC}), cross-sectional mean $\bar{h}_t = \frac{1}{N}\sum_i h_{t,i}$, and cross-sectional dispersion $s_t = \mathrm{Std}_i(h_{t,i})$ yields global context $c_t = \phi([h_{t,1}, \bar{h}_t, s_t]) \in \mathbb{R}^{K}$, while zero-initialized per-asset heads parameterize heteroskedastic drift and volatility scales over $\tau \in \{1,\dots,H\}$:
+\begin{equation}
+    \mu_{\theta, i, \tau}(X_t) = 0.5\,\sigma_{\mathrm{rv}, t, i}\tanh(w_{\mu, \tau}^\top [h_{t,i}, c_t]), \qquad \sigma_{\theta, i, \tau}(X_t) = \sigma_{\mathrm{rv}, t, i}\exp\!\big(1.1\tanh(w_{\sigma, \tau}^\top [h_{t,i}, c_t])\big),
+\end{equation}
+producing standardized future return residuals $U_{t, i, \tau} = (Y_{t, i, \tau} - \mu_{\theta, i, \tau}(X_t)) / \sigma_{\theta, i, \tau}(X_t) \in \mathbb{R}^{N \times H}$.
+
+\subsection{Kronecker Eigenmode-Whitening and Isometric \texttt{RealFFT} Basis}
+Let $\Sigma_{\mathrm{corr}} = (1 - \alpha)\widehat{C}_{\mathrm{train}} + \alpha I_N = Q \Lambda Q^\top$ denote the shrinkage-regularized ($\alpha = 0.05$) empirical correlation matrix of standardized step-1 returns fitted strictly on the training fold, with orthonormal eigenvectors $Q = [q_1,\dots,q_N] \in O(N)$ ordered by descending eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_N > 0$. Along the even horizon $H$, let $\mathcal{F}_{\mathrm{iso}} \in O(H)$ denote the frequency-sorted isometric real DFT packing DC, Nyquist, and $\sqrt{2}$-scaled real/imaginary interior modes~\cite{alaa2021fourier}.
+
+\begin{proposition}[Exact Spatio-Spectral Kronecker Bijection]
+Define the separable two-dimensional linear map $\mathcal{W}_{2\mathrm{D}} : \mathbb{R}^{N \times H} \to \mathbb{R}^{N \times H}$ by projecting asset columns onto whitened correlation eigenmodes and rows onto orthonormal Fourier frequencies:
+\begin{equation}
+    S = \mathcal{W}_{2\mathrm{D}}(U) := \Lambda^{-1/2} Q^\top U \mathcal{F}_{\mathrm{iso}}^\top.
+\end{equation}
+In row-major vectorized coordinates $\mathrm{vec}(U) \in \mathbb{R}^{NH}$, $\mathcal{W}_{2\mathrm{D}}$ acts via the Kronecker product $(\Lambda^{-1/2} Q^\top) \otimes \mathcal{F}_{\mathrm{iso}}$, is analytically invertible via $U = Q \Lambda^{1/2} S \mathcal{F}_{\mathrm{iso}}$, and has exact closed-form log-determinant Jacobian
+\begin{equation}
+    \log \left|\det \frac{\partial \mathrm{vec}(S)}{\partial \mathrm{vec}(U)}\right| = -\frac{H}{2} \sum_{m=1}^{N} \ln \lambda_m.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Using the identity $\mathrm{vec}(A U B^\top) = (A \otimes B)\,\mathrm{vec}(U)$ with $A = \Lambda^{-1/2}Q^\top \in \mathbb{R}^{N \times N}$ and $B = \mathcal{F}_{\mathrm{iso}} \in O(H)$, the determinant of a Kronecker product satisfies $|\det(A \otimes B)| = |\det A|^H |\det B|^N$. Because $Q \in O(N)$ and $\mathcal{F}_{\mathrm{iso}} \in O(H)$ have unit determinant magnitude ($|\det Q| = |\det \mathcal{F}_{\mathrm{iso}}| = 1$), $|\det A| = \prod_{m=1}^N \lambda_m^{-1/2}$, yielding $\log|\det(A \otimes B)| = -\frac{H}{2}\sum_{m=1}^N \ln \lambda_m$.
+\end{proof}
+
+\subsection{Three-Tier 2D Wilsonian Renormalization Cascade}
+In spatio-spectral coordinates $S_{m, \omega}$ ($m \in \{1,\dots,N\}$ indexing asset eigenmodes from systemic market beta to dollar-neutral spreads; $\omega \in \{1,\dots,H\}$ indexing ascending temporal frequencies), empirical crypto return variance concentrates overwhelmingly in the upper-left low-mode corner: on our 10-asset panel, $m=1$ (\emph{Market PC1}) accounts for $\mathbf{71.5\%}$ of cross-sectional variance and $m \in \{1,2,3\}$ account for $\mathbf{80.1\%}$.
+
+Choosing cutoffs $M_{\mathrm{IR}} = 3$ and $D_{t, \mathrm{IR}} = 5$ (DC plus two lowest complex harmonic pairs out of $H=12$), we partition the $N \times H = 120$ coordinates into three physical tiers:
+\begin{enumerate}
+    \item \textbf{Tier 1 --- Macro IR Core ($s_{\mathrm{macro}} \in \mathbb{R}^{15}$, $m \le 3, \, \omega \le 5$):} Systemic market and major-sector multi-hour trends, transformed via an expressive $L_{\mathrm{macro}}$-layer conditional RealNVP~\cite{dinh2017density} chain $\Phi_{\mathrm{macro}}(z_{\mathrm{macro}} \,;\, c_t)$.
+    \item \textbf{Tier 2 --- Idiosyncratic Dispersion IR ($s_{\mathrm{idio}} \in \mathbb{R}^{35}$, $m > 3, \, \omega \le 5$):} Slow cross-sectional relative-value spreads, coupled first via an explicit \emph{cross-asset volatility spillover cascade} conditioned on Macro IR amplitude and quadratic energy $[s_{\mathrm{macro}}, s_{\mathrm{macro}}^{\odot 2}, c_t]$, followed by $L_{\mathrm{idio}}$ conditional RealNVP layers:
+    \begin{equation}
+        s_{\mathrm{idio}} = \Phi_{\mathrm{idio}}\!\Big(z_{\mathrm{idio}} \odot \exp\!\big(\gamma_1(s_{\mathrm{macro}}, s_{\mathrm{macro}}^{\odot 2}, c_t)\big) + \tau_1(s_{\mathrm{macro}}, s_{\mathrm{macro}}^{\odot 2}, c_t) \;\Big|\; c_t, s_{\mathrm{macro}}\Big).
+    \end{equation}
+    \item \textbf{Tier 3 --- Joint High-Frequency UV ($s_{\mathrm{uv}} \in \mathbb{R}^{70}$, all $m, \, \omega > 5$):} Rapid $2\text{h}$--$4\text{h}$ fluctuations across all eigenmodes, cascading from combined IR energy $[s_{\mathrm{all\_ir}}, s_{\mathrm{all\_ir}}^{\odot 2}, c_t]$ plus $L_{\mathrm{uv}}$ lightweight coupling layers.
+\end{enumerate}
+
+Wrapping the 3-tier spectral cascade inside $\mathcal{F}_{\mathrm{iso}}^{-1} \circ (\text{RG Cascade}) \circ \mathcal{F}_{\mathrm{iso}}$ along each factor row ensures that latent innovations $Z \in \mathbb{R}^{N \times H}$ reside in the $(\text{Eigenmode}, \text{Time})$ domain, where we place a unit-variance heavy-tailed Student-$t(\nu_m)$ prior with learnable tail degrees of freedom $\nu_m > 2.1$ per eigenmode $m \in \{1,\dots,N\}$. At Epoch~0 (all coupling heads zero-initialized), the flow reduces to an \emph{exact full-rank elliptical multi-factor Student-$t$ process} with zero distortion, gaining $\approx +65\text{ nats}$ over independent marginals prior to nonlinear training.
+
+\section{Why This Inductive Bias Works: Theory and Capacity Scaling}
+Why does \textbf{AssetTimeRGFFTFlow} outperform both independent $1\text{D}$ flows and unconstrained $120\text{D}$ time-domain coupling networks out of sample? Three mechanisms interact:
+\begin{enumerate}
+    \item \textbf{Elliptical Tail Co-Movement vs.\ $\sqrt{N}$ Cancellation:} Under independent marginals, the simulated variance of an equal-weight $N$-asset basket scales as $\frac{1}{N}\bar{\sigma}^2$, whereas true correlated market variance scales as $\big(\frac{1}{N} + \frac{N-1}{N}\bar{\rho}\big)\bar{\sigma}^2 \approx 0.78\,\bar{\sigma}^2$ ($\approx 7.8\times$ larger for $N=10, \bar{\rho} \approx 0.75$). Projecting onto $Q \Lambda^{1/2}$ aligns heavy-tailed Student-$t(\nu_1)$ shocks along the systemic market vector $q_1$, generating realistic simultaneous multi-coin tail cascades.
+    \item \textbf{Quadratic Contagion ($s_{\mathrm{macro}}^{\odot 2} \to \text{Idio IR, UV}$):} Cross-sectional dispersion and microstructure chop expand symmetrically during both severe market crashes ($s_{\mathrm{macro}} \ll 0$) and blow-off rallies ($s_{\mathrm{macro}} \gg 0$). Feeding squared Macro IR amplitude $s_{\mathrm{macro}}^{\odot 2}$ directly into Tier~2 and Tier~3 scale networks allows a two-layer MLP to represent volatility contagion without fitting high-degree polynomials.
+    \item \textbf{Duality Between RG Partitioning and $10\times$ Parameter Compression:} In $D=120$ dimensions with $T_{\mathrm{train}} \approx 2{,}100$--$7{,}400$ windows ($T_{\mathrm{train}}/D \approx 18$--$62$), a dense $324\text{k}$-parameter coupling network over-allocates weights to low-signal UV cross-terms, degrading tail calibration and downstream $\mathrm{CVaR}$ sizing. Either \emph{structural RG partitioning} (isolating the $15\text{D}$ Macro IR core and restricting UV directionality to triangular cascades) or \emph{explicit $10\times$ width bottlenecking} ($\approx 29\text{k}$--$31\text{k}$ weights in the whitened spectral basis) acts as an information bottleneck that forces capacity onto the dominant low-frequency eigenmodes.
+\end{enumerate}
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{\textbf{Out-of-Sample $120\text{D}$ ($10\text{ Assets} \times 12\text{ Steps}$) Probabilistic \& $10\times$ Capacity-Scaling Ablation} ($4$ expanding folds, $2025\text{-}03 \to 2026\text{-}11$, $7{,}435$ unseen $2\text{h}$ windows; CRPS~\cite{gneiting2007strictly} in bps; nominal $5\%$ $\mathrm{VaR}$ target $=5.00\%$).}
+\label{tab:prob_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc|cc}
+\toprule
+& & \multicolumn{4}{c|}{\textbf{$120\text{D}$ Out-of-Sample Density \& Tail Calibration}} & \multicolumn{2}{c}{\textbf{$3.4\text{y}$ Combo Sizing}} \\
+\textbf{Generative Flow Architecture} & \textbf{Params} & \textbf{Joint LL} & \textbf{Basket CRPS} & \textbf{Disp.\ CRPS} & \textbf{$5\%$ VaR Breach ($|\text{Err}|$)} & \textbf{Net Ret.} & \textbf{Calmar} \\
+\midrule
+1.\ Pooled $1\text{D}$ \texttt{RG-FFTFlow} (No Asset Axis) & $278.9\text{k}$ & $+395.9$ & $190.0\text{ bps}$ & $167.1\text{ bps}$ & $24.38\%$ ($19.38\%$) & --- & --- \\
+\midrule
+2.\ $1.0\times$ Full $2\text{D}$ Time \texttt{RealNVP} (No \texttt{FFT}/RG) & $324.4\text{k}$ & $\mathbf{+471.2}$ & $177.0\text{ bps}$ & $\mathbf{46.1\text{ bps}}$ & $7.09\%$ ($2.09\%$) & --- & --- \\
+\textbf{3.\ $1.0\times$ $2\text{D}$ \texttt{RG-FFTFlow} (3-Tier RG)} & $319.3\text{k}$ & $+465.7$ & $177.2\text{ bps}$ & $53.1\text{ bps}$ & $4.56\%$ ($0.44\%$) & $+44.2\%$ & $\mathbf{0.90}$ \\
+\midrule
+4.\ $1/10\text{th}$ Full $2\text{D}$ Time \texttt{RealNVP} (No \texttt{FFT}/RG) & $29.3\text{k}$ & $+469.8$ & $177.7\text{ bps}$ & $46.3\text{ bps}$ & $8.42\%$ ($3.42\%$) & $+39.4\%$ & $0.79$ \\
+\textbf{5.\ $1/10\text{th}$ Full $2\text{D}$ Spectral Flow (Dense \texttt{FFT})} & $\mathbf{29.3\text{k}}$ & $+464.2$ & $\mathbf{176.0\text{ bps}}$ & $51.4\text{ bps}$ & $5.88\%$ ($0.88\%$) & $\mathbf{+44.5\%}$ & $\mathbf{0.90}$ \\
+\textbf{6.\ $1/10\text{th}$ $2\text{D}$ \texttt{RG-FFTFlow} (3-Tier RG)} & $31.0\text{k}$ & $+465.6$ & $176.2\text{ bps}$ & $53.0\text{ bps}$ & $\mathbf{5.22\%}$ ($\mathbf{0.22\%}$) & $+40.0\%$ & $0.80$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:prob_ablation} and Figure~\ref{fig:arch_2d} confirm all three predictions empirically:
+\begin{itemize}
+    \item \textbf{Asset-Axis Covariance Gain:} Adding the cross-asset eigenmode axis lifts $120\text{D}$ joint test log-likelihood by $+69.9$ to $+75.3\text{ nats}$, reduces 24-hour cross-sectional dispersion CRPS by $3.1\times$--$3.6\times$ ($167.1 \to 46.1$--$53.1\text{ bps}$), and eliminates the $24.38\%$ nominal-$5\%$ $\mathrm{VaR}$ breach failure of independent $1\text{D}$ flows.
+    \item \textbf{Spectral RG vs.\ Dense Time-Domain Coupling:} Although $324.4\text{k}$ $2\text{D}$ Time-Domain \texttt{RealNVP} attains slightly higher bulk point likelihood ($+471.2\text{ nats}$), it under-covers joint left-tail cascades ($7.09\%$ $\mathrm{VaR}$ breaches; $18.8\%$ vs.\ $24.3\%$ OOS portfolio return at Sharpe $0.90$ vs.\ $1.05$ over $2025\text{--}2026$). By contrast, $2\text{D}$ \texttt{RG-FFTFlow} achieves $4.56\%$ breaches at $1.0\times$ scale and $\mathbf{5.22\%}$ ($\mathbf{0.22\%}$ error) at $1/10\text{th}$ scale ($31.0\text{k}$ weights), losing only $0.18\text{ nats}$ across $120$ dimensions under a $10.3\times$ parameter reduction.
+    \item \textbf{Emergence of the $1/10\text{th}$ Full $2\text{D}$ Spectral Flow:} At exact equal $29{,}307$ parameters ($0.092\times$), inserting temporal \texttt{RealFFT} into a dense $2\text{D}$ coupling flow cuts $5\%$ $\mathrm{VaR}$ calibration error nearly $4\times$ ($8.42\% \to 5.88\%$), achieves the \#1 overall 24-hour basket CRPS ($\mathbf{176.0\text{ bps}}$), and adds $+5.1\%$ cumulative net trading return ($+39.4\% \to \mathbf{+44.5\%}$, Calmar $\mathbf{0.90}$), matching the $319.3\text{k}$ 3-tier RG model at $1/11\text{th}$ the size.
+\end{itemize}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_asset_time_2d_architecture.png}
+    \caption{Spatio-spectral diagnostics of \texttt{AssetTimeRGFFTFlow}: (A) empirical $10 \times 12$ eigenmode-frequency log-power lattice showing variance concentration in Tier~1 Macro IR ($m \le 3, \omega \le 5$); (B) out-of-sample 24-hour 10-coin basket $5\%$ $\mathrm{VaR}$ calibration ($24.38\%$ independent $1\text{D}$ failure vs.\ $4.56\%$ for $2\text{D}$ \texttt{RG-FFTFlow}); (C) $2025\text{-}03 \to 2026\text{-}11$ expanding walk-forward OOS equity curves.}
+    \label{fig:arch_2d}
+\end{figure}
+
+\section{Multi-Asset Execution Framework and 2023--2026 Benchmarks}
+
+\subsection{Orthogonal Momentum Sleeves and Direction-Matched $\mathrm{CVaR}_{95}$ Sizing}
+We evaluate an ex-ante June-2023 top-10 liquid non-stablecoin universe (\texttt{BTC}, \texttt{ETH}, \texttt{SOL}, \texttt{XRP}, \texttt{DOGE}, \texttt{ADA}, \texttt{AVAX}, \texttt{LINK}, \texttt{DOT}, \texttt{LTC}) across $14{,}872$ uniform $2\text{h}$ UTC bars ($2023\text{-}06\text{-}29 \to 2026\text{-}11\text{-}28$) with $3\text{ bps/leg}$ transaction costs and $\sum_i |w_{i,t}| \le 1.0$. To avoid boundary churn from short-horizon directional probability forecasts, directional selection uses two nearly orthogonal ($r = +0.099$ OOS) momentum sleeves:
+\begin{enumerate}
+    \item \textbf{Independent-Slot Volatility-Parity TSMOM~\cite{moskowitz2012time}:} Let $\tilde{r}_{i,\tau} = \mathrm{clip}(r_{i,\tau}/\sigma_{\mathrm{rv},t,i}, -10, 10)$. Asset $i$ activates direction $d_{i,t} = \mathrm{sign}(t_{\mathrm{long}}(i,t))$ when $|t_{\mathrm{long}}(i,t)| = |\frac{1}{\sqrt{84}}\sum_{j=0}^{83}\tilde{r}_{i,t-j}| > 1.25$, $|t_{\mathrm{short}}(i,t)| = |\frac{1}{\sqrt{12}}\sum_{j=0}^{11}\tilde{r}_{i,t-j}| > 0.60$, and $\mathrm{sign}(t_{\mathrm{long}}) = \mathrm{sign}(t_{\mathrm{short}})$. Open slots lock their inverse-volatility size $0.28\,\mathrm{clip}(\sigma_{\mathrm{ref},t}/\sigma_{\mathrm{rv},t,i}, 0.35, 1.15)$ until exit, allocating only remaining free margin $1 - \sum_j |w_{j,t}|$ to new breakouts so new entries never churn existing positions.
+    \item \textbf{Beta-Neutral Residual XSMOM~\cite{blitz2011residual,daniel2016momentum}:} Every $12$ bars ($24\text{h}$), each altcoin $i \ge 2$ is regressed causally against \texttt{BTC} ($i=1$) over $L=84$ bars ($\epsilon_{i,\tau} = r_{i,\tau} - \hat{\beta}_{i,t} r_{1,\tau}$) to form residual $t$-scores $z^{\mathrm{idio}}_{i,t}$. When cross-sectional dispersion $\max z^{\mathrm{idio}} - \min z^{\mathrm{idio}} \ge 2.30$ and turnover exceeds a hysteresis buffer $\sum_i |\Delta w_i| > 0.25$~\cite{garleanu2013dynamic}, the sleeve goes inverse-volatility Long the top 2 winners, Short the bottom 2 losers, and sets $w_{1,t} = -\sum_{i=2}^{10} w_{i,t}\hat{\beta}_{i,t}$ so net market beta $\sum_{i=1}^{10} w_{i,t}\hat{\beta}_{i,t} \equiv 0$.
+\end{enumerate}
+
+Let $w_t^{\mathrm{raw}}$ denote the combined candidate weight vector ($0.65\,w_t^{\mathrm{TS}} + 0.55\,w_t^{\mathrm{XS}}$, projected to $\|w\|_1 \le 1$). Benchmarking $\mathrm{CVaR}_{95}(w_t^{\mathrm{raw}})$ against a fixed long-only basket budget fails whenever $\|w_t^{\mathrm{raw}}\|_1$ is small or beta-neutral. Instead, drawing $M=384$ joint next-step vectors $Y_{t,:,1}^{(1:M)} \sim p_\theta(\cdot \mid X_t)$, we update a \emph{scale-invariant, direction-matched} risk multiplier strictly on rebalance events ($w_t^{\mathrm{raw}} \neq w_{t-1}^{\mathrm{raw}}$):
+\begin{equation}
+    m_{2\mathrm{D}}(w_t^{\mathrm{raw}}, t) = \mathrm{clip}\!\left(\frac{Q_{0.40,\, k \in \mathrm{Val}}\!\big(\mathrm{CVaR}_{95}(Y_{k,:,1}^{\mathrm{val}}\, w_t^{\mathrm{raw}})\big)}{\mathrm{CVaR}_{95}(Y_{t,:,1}^{(1:M)}\, w_t^{\mathrm{raw}})}, \; 0.50, \; 1.02\right), \quad w_t = m_{2\mathrm{D}}(w_t^{\mathrm{raw}}, t)\,w_t^{\mathrm{raw}}.
+\end{equation}
+Because both numerator and denominator project onto the exact same vector $w_t^{\mathrm{raw}}$, $m_{2\mathrm{D}}(\alpha w, t) \equiv m_{2\mathrm{D}}(w, t)$ for all $\alpha > 0$, evaluating systemic \texttt{PC1} tail risk on correlated directional books and idiosyncratic spread tail risk on market-neutral XSMOM books.
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{\textbf{Full $3.4$-Year Historical \& 6-Fold Expanding Walk-Forward Portfolio Benchmark} ($14{,}872$ two-hour bars, $2023\text{-}06 \to 2026\text{-}11$, $3\text{ bps/leg}$ fee, $\le 1.0\times$ gross; all $2024\text{--}2026$ bars strictly OOS after $2023\text{-H2}$ training seed).}
+\label{tab:historic_bench}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc|cccc}
+\toprule
+& \multicolumn{5}{c|}{\textbf{Full $3.4\text{y}$ Metrics ($2023\text{-}06 \to 2026\text{-}11$)}} & \multicolumn{4}{c}{\textbf{Calendar-Year Net Return}} \\
+\textbf{Portfolio Architecture} & \textbf{Net Cum.} & \textbf{CAGR} & \textbf{Sharpe} & \textbf{MaxDD} & \textbf{Calmar} & \textbf{2023} & \textbf{2024} & \textbf{2025} & \textbf{2026} \\
+\midrule
+0a.\ Single-Asset \texttt{BTC} Buy \& Hold & $+97.1\%$ & $+22.0\%$ & $0.67$ & $-55.4\%$ & $0.40$ & $+39.7\%$ & $+121.9\%$ & $-7.0\%$ & $-31.7\%$ \\
+0b.\ Equal-Weight 10-Coin Buy \& Hold & $+36.2\%$ & $+9.5\%$ & $0.47$ & $-76.1\%$ & $0.12$ & $+114.4\%$ & $+87.1\%$ & $-39.9\%$ & $-43.5\%$ \\
+\midrule
+1a.\ Single-Asset \texttt{BTC} TSMOM ($1.0\times$) & $+29.9\%$ & $+8.0\%$ & $0.50$ & $-38.3\%$ & $0.21$ & $+19.3\%$ & $+0.4\%$ & $-19.1\%$ & $+34.1\%$ \\
+\textbf{1b.\ Single-Asset \texttt{BTC} TSMOM + \texttt{1D RG-Flow}} & $+33.6\%$ & $+8.9\%$ & $0.70$ & $-26.7\%$ & $0.33$ & $+19.3\%$ & $+1.6\%$ & $-12.9\%$ & $+26.6\%$ \\
+\midrule
+\textbf{2a.\ 10-Asset Independent-Slot TSMOM} & $\mathbf{+73.0\%}$ & $\mathbf{+17.4\%}$ & $0.70$ & $-29.9\%$ & $0.58$ & $+24.8\%$ & $+6.5\%$ & $-4.2\%$ & $\mathbf{+35.9\%}$ \\
+2b.\ 10-Asset TSMOM + \texttt{2D RG-FFTFlow} ($319\text{k}$) & $+63.3\%$ & $+15.4\%$ & $0.71$ & $-28.9\%$ & $0.53$ & $+24.8\%$ & $+2.4\%$ & $-4.1\%$ & $+33.2\%$ \\
+3.\ 10-Asset Beta-Neutral Residual XSMOM & $+2.5\%$ & $+0.7\%$ & $0.12$ & $-15.8\%$ & $0.04$ & $-7.9\%$ & $\mathbf{+12.4\%}$ & $-5.2\%$ & $+4.3\%$ \\
+4a.\ 10-Asset Combo + \texttt{1D BTC} Flow Gate & $+48.8\%$ & $+12.4\%$ & $0.74$ & $-16.8\%$ & $0.74$ & $+10.8\%$ & $+6.2\%$ & $\mathbf{+0.1\%}$ & $+26.4\%$ \\
+\textbf{4b.\ 10-Asset Combo + \texttt{2D RG-FFTFlow} ($319\text{k}$)} & $+44.2\%$ & $+11.3\%$ & $\mathbf{0.79}$ & $\mathbf{-12.5\%}$ & $\mathbf{0.90}$ & $+10.8\%$ & $+10.4\%$ & $-1.1\%$ & $+19.2\%$ \\
+\textbf{4c.\ 10-Asset Combo + $1/10\text{th}$ \texttt{2D Spectral} ($29\text{k}$)} & $+44.5\%$ & $+11.4\%$ & $0.78$ & $-12.7\%$ & $\mathbf{0.90}$ & $+10.8\%$ & $+10.7\%$ & $-1.7\%$ & $+19.9\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_single_vs_multi_historic.png}
+    \caption{Multi-asset vs.\ single-asset historical evaluation ($2023\text{-}06 \to 2026\text{-}11$, $3\text{ bps/leg}$): (A) cumulative net equity curves with expanding walk-forward OOS shading; (B) underwater drawdowns showing $-12.5\%$ tail compression for \texttt{10-Asset Combo + 2D RG-FFTFlow} vs.\ $-26.7\%$ for \texttt{BTC + 1D Flow} and $-76.1\%$ for 10-coin Buy \& Hold; (C) risk--return frontier; (D) calendar-year return heatmap.}
+    \label{fig:historic}
+\end{figure}
+
+\section{Learned Neural Regime Detection vs.\ Rule-Based TSMOM}
+
+\subsection{Why Likelihood Flows and Cross-Entropy Classifiers Fail at Regime Gating}
+A natural question is whether a normalizing flow or supervised neural classifier can directly output directional trading regimes without rule-based TSMOM gates. Three fundamental objective mismatches prevent standard likelihood or cross-entropy models from learning tradable regimes:
+\begin{enumerate}
+    \item \textbf{Variance Dominance in Conditional Log-Likelihood:} For two-hour returns, conditional volatility ($\sigma_t \approx 80\text{--}150\text{ bps}$) exceeds conditional drift ($|\mu_t| \approx 1\text{--}3\text{ bps}$) by $\sim 50\times$. In Gaussian or Student-$t$ negative log-likelihood, $\sigma_t$ contributes $\mathcal{O}(1)$ nats per step whereas drift contributes $\frac{1}{2}(\mu_t/\sigma_t)^2 \approx 2 \times 10^{-4}$ nats ($>99.9\%$ of MLE gradient norm trains variance, skewness, and tail covariance).
+    \item \textbf{Absence of State Hysteresis (Boundary Churn):} Even a well-calibrated binary cross-entropy (BCE) direction classifier $p_\phi(r_{t+1} > 0 \mid x_t)$ fluctuates continuously around $0.50 \pm 0.03$, crossing any static threshold thousands of times and paying $3\text{ bps/leg}$ on every crossing.
+    \item \textbf{Horizon Asymmetry:} Generative flows forecast short trajectories ($H=12$ bars $= 24\text{h}$) where risk scales fastest, whereas net-of-fee trend persistence operates over $3\text{--}21$ days.
+\end{enumerate}
+
+\subsection{Differentiable Schmitt-Trigger Deep Momentum Network and Sign Equivariance}
+To learn directional regimes directly under transaction costs, we draw on Deep Momentum Networks~\cite{lim2019enhancing} and optimal trading under proportional costs~\cite{garleanu2013dynamic} to construct \textbf{CostAwareRegimeDMN}, a compact ($871$-parameter) recurrent residual policy over $12$ causal multi-scale features $f_{i,t} \in \mathbb{R}^{12}$ ($6\text{h}, 24\text{h}, 3\text{d}, 7\text{d}, 14\text{d}$ standardized returns, volatility-normalized MACD, volume surge, range expansion, candle body conviction, \texttt{BTC} macro $t$-scores, and idiosyncratic residual score). Crucially, the network receives its own lagged action $[a_{i,t-1}, |a_{i,t-1}|]$ and emits conviction $u_{i,t}$ into a learnable \emph{Schmitt-trigger hysteresis cell} with entry threshold $\theta_{\mathrm{ent}} > \theta_{\mathrm{exit}} > 0$:
+\begin{align}
+    u_{i,t} &= w_{\mathrm{lin}}^\top f_{i,t} + 0.65\tanh\!\big(\psi_\phi(f_{i,t}, a_{i,t-1}, |a_{i,t-1}|)\big), \\
+    a_{i,t} &= \begin{cases}
+        a_{i,t-1}, & |a_{i,t-1}| > 0 \;\wedge\; \mathrm{sign}(a_{i,t-1})\,u_{i,t} > \theta_{\mathrm{exit}}, \\
+        \mathrm{sign}(u_{i,t})\,m(u_{i,t}), & |u_{i,t}| > \theta_{\mathrm{ent}}, \\
+        0, & \text{otherwise},
+    \end{cases}
+\end{align}
+where smooth sigmoid gates replace hard indicators during backpropagation through time ($L_{\mathrm{seq}} = 128$ bars) to maximize fee-penalized Sortino--Sharpe utility $\mathcal{J}(\phi) = \mathrm{SR}(r^{\mathrm{net}}) + 0.30\,\mathrm{Sortino}(r^{\mathrm{net}}) - \mathcal{P}_{\mathrm{act}}(a)$ at $5\text{--}6.5\text{ bps/leg}$ training cost penalty. Furthermore, partitioning $f_{i,t} = (f^{\mathrm{odd}}_{i,t}, f^{\mathrm{even}}_{i,t})$ into $10$ signed directional features and $2$ unsigned volatility features (\texttt{vol\_surge}, \texttt{range\_exp}), we also test an exact $\mathbb{Z}_2$ bull--bear sign-equivariant parameterization
+\begin{equation}
+    \psi_\phi^{\mathrm{sym}}(f^{\mathrm{odd}}, f^{\mathrm{even}}, a) := \tfrac{1}{2}\Big[\psi_\phi(f^{\mathrm{odd}}, f^{\mathrm{even}}, a, |a|) - \psi_\phi(-f^{\mathrm{odd}}, f^{\mathrm{even}}, -a, |a|)\Big],
+\end{equation}
+guaranteeing $u(-f^{\mathrm{odd}}, f^{\mathrm{even}}, -a) \equiv -u(f^{\mathrm{odd}}, f^{\mathrm{even}}, a)$ so bull-dominated early training folds cannot induce unconditional long bias.
+
+\subsection{Empirical Walk-Forward Evaluation: Hysteresis vs.\ Altcoin Mean Reversion}
+Table~\ref{tab:neural_regime} and Figure~\ref{fig:neural_regime} report strictly out-of-sample 6-fold expanding walk-forward results across $2024\text{-}01 \to 2026\text{-}11$ ($12{,}745$ bars, $3\text{ bps/leg}$, 3-seed DMN ensembles retrained per fold):
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{\textbf{Strictly Out-of-Sample Neural Regime Detection vs.\ Rule-Based TSMOM ($2024\text{-}01 \to 2026\text{-}11$)} ($12{,}745$ two-hour bars across 6 expanding folds, $3\text{ bps/leg}$ fee, $\le 1.0\times$ gross; 3-seed $871$-parameter \texttt{CostAwareRegimeDMN} ensembles paired with \texttt{1D RG-Flow} on \texttt{BTC} and $1/10\text{th}$-parameter \texttt{2D Spectral Flow} on 10 coins).}
+\label{tab:neural_regime}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc|ccc}
+\toprule
+& \multicolumn{6}{c|}{\textbf{Strictly OOS Metrics ($2024\text{-}01 \to 2026\text{-}11$)}} & \multicolumn{3}{c}{\textbf{OOS Yearly Return}} \\
+\textbf{Regime Policy \& Flow Risk Engine} & \textbf{Net Cum.} & \textbf{Sharpe} & \textbf{MaxDD} & \textbf{Calmar} & \textbf{Active} & \textbf{Turn.} & \textbf{2024} & \textbf{2025} & \textbf{2026} \\
+\midrule
+A1.\ \texttt{BTC} Naive BCE Classifier NN & $-56.5\%$ & $-0.58$ & $-65.5\%$ & $-0.38$ & $57.7\%$ & $3982\times$ & $-30.1\%$ & $-15.1\%$ & $-26.7\%$ \\
+A2.\ \texttt{BTC} Simple TSMOM (Rule) & $+8.9\%$ & $+0.25$ & $-38.3\%$ & $+0.08$ & $9.4\%$ & $498\times$ & $+0.4\%$ & $-19.1\%$ & $+34.1\%$ \\
+A3.\ \texttt{BTC} Simple TSMOM + \texttt{1D Flow} & $+9.2\%$ & $+0.30$ & $-28.5\%$ & $+0.11$ & $9.4\%$ & $371\times$ & $-0.5\%$ & $-13.0\%$ & $+26.1\%$ \\
+\textbf{A4.\ \texttt{BTC} Cost-Aware Regime DMN} & $\mathbf{+39.5\%}$ & $+0.79$ & $-20.5\%$ & $+0.59$ & $17.2\%$ & $81\times$ & $+18.3\%$ & $-11.0\%$ & $+32.4\%$ \\
+\textbf{A5.\ \texttt{BTC} Regime DMN + \texttt{1D Flow}} & $+38.1\%$ & $\mathbf{+1.03}$ & $\mathbf{-11.7\%}$ & $\mathbf{+1.00}$ & $17.2\%$ & $\mathbf{57\times}$ & $\mathbf{+22.4\%}$ & $\mathbf{-6.7\%}$ & $+20.9\%$ \\
+\midrule
+B1.\ 10-Coin Naive BCE Classifier NN & $-77.5\%$ & $-0.69$ & $-84.0\%$ & $-0.48$ & $91.8\%$ & $6862\times$ & $-28.1\%$ & $-34.4\%$ & $-52.2\%$ \\
+\textbf{B2.\ 10-Coin Simple TSMOM (Rule)} & $\mathbf{+38.6\%}$ & $+0.52$ & $-29.9\%$ & $+0.40$ & $32.0\%$ & $799\times$ & $+6.5\%$ & $-4.2\%$ & $+35.9\%$ \\
+\textbf{B3.\ 10-Coin TSMOM + \texttt{2D Flow}} & $+30.2\%$ & $\mathbf{+0.53}$ & $\mathbf{-22.6\%}$ & $\mathbf{+0.42}$ & $32.0\%$ & $686\times$ & $+5.5\%$ & $\mathbf{-2.6\%}$ & $+26.7\%$ \\
+B4.\ 10-Coin Unconstrained DMN & $+25.6\%$ & $+0.41$ & $-35.4\%$ & $+0.23$ & $60.6\%$ & $273\times$ & $\mathbf{+25.2\%}$ & $-19.6\%$ & $+24.8\%$ \\
+B6.\ 10-Coin $\mathbb{Z}_2$-Sym.\ DMN (Indep.\ Slots) & $+14.2\%$ & $+0.30$ & $-34.3\%$ & $+0.14$ & $35.1\%$ & $198\times$ & $+8.1\%$ & $-23.5\%$ & $\mathbf{+38.2\%}$ \\
+B7.\ 10-Coin $\mathbb{Z}_2$-Sym.\ DMN + \texttt{2D Flow} & $+11.2\%$ & $+0.28$ & $-24.4\%$ & $+0.15$ & $35.1\%$ & $\mathbf{172\times}$ & $+4.1\%$ & $-16.6\%$ & $+28.1\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Catastrophic Churn of BCE Classifiers (A1, B1):} Training standard cross-entropy networks on identical features destroys $-56.5\%$ on \texttt{BTC} ($3{,}982\times$ turnover) and $-77.5\%$ across 10 coins ($6{,}862\times$ turnover), empirically confirming boundary-churn failure.
+    \item \textbf{Breakthrough Synergy on Single-Asset \texttt{BTC} (A4, A5):} On \texttt{BTC}, learned Schmitt-trigger hysteresis reduces turnover $6.1\times$ ($498\times \to 81\times$) and captures sustained $2024$ trends that whipsawed rule-based TSMOM ($+18.3\%$ vs.\ $+0.4\%$). Pairing \textbf{CostAwareRegimeDMN} with \texttt{1D RG-Flow} entry sizing (\textbf{A5}) elevates strictly OOS Sharpe by $\mathbf{3.4\times}$ ($0.30 \to \mathbf{1.03}$), cuts MaxDD from $-28.5\%$ to $\mathbf{-11.7\%}$, and boosts Calmar $\mathbf{9.1\times}$ ($0.11 \to \mathbf{1.00}$ at just $57\times$ turnover).
+    \item \textbf{The Hysteresis--Reversion Trade-Off Across Noisy Altcoins (B2--B7):} Enforcing $\mathbb{Z}_2$ bull--bear sign equivariance and independent slots (\textbf{B6, B7}) calibrates 10-coin active time from $60.6\%$ to $35.1\%$, cuts turnover $4.6\times$ vs.\ rule-based TSMOM ($799\times \to 172\times$), and achieves the highest $2026$ macro-bear return ($\mathbf{+38.2\%}$), while \texttt{2D Spectral Flow} compresses $\mathbb{Z}_2$-DMN drawdown by $9.9$ points ($-34.3\% \to -24.4\%$). However, during $2025$ altcoin stop-hunt chop, wide Schmitt-trigger hysteresis ($\theta_{\mathrm{exit}} < \theta_{\mathrm{ent}}$) holds V-shaped false breakouts longer than rule-based TSMOM's immediate $|t_{\mathrm{short}}| < 0.60$ cutoff ($-16.6\%$ vs.\ $-2.6\%$). Thus, learned hysteresis dominates on institutional \texttt{PC1} (\texttt{BTC}), whereas fast zero-hysteresis exits plus \texttt{2D Flow} tail sizing remain more robust on retail-dominated altcoins.
+\end{itemize}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_deep_regime_nn.png}
+    \caption{Strictly out-of-sample neural regime detection vs.\ rule-based TSMOM ($2024\text{-}01 \to 2026\text{-}11$, $3\text{ bps/leg}$): (A) on single-asset \texttt{BTC}, \texttt{CostAwareRegimeDMN + 1D RG-Flow} lifts Sharpe from $0.30$ to $1.03$ and compresses MaxDD to $-11.7\%$, whereas naive BCE classification loses $-56.5\%$ to turnover fees; (B, C) 10-coin multi-asset equity and drawdowns comparing rule-based TSMOM, unconstrained DMN, and $\mathbb{Z}_2$-equivariant DMN with $2\text{D}$ flow $\mathrm{CVaR}_{95}$ sizing.}
+    \label{fig:neural_regime}
+\end{figure}
+
+\section{Discussion: Why Multi-Asset 2D Flows Win Out of Sample Yet Only Modestly Beat Single-Asset \texttt{BTC+Flow} in Raw Sharpe}
+
+A striking empirical pattern emerges across Tables~\ref{tab:prob_ablation}--\ref{tab:historic_bench} and Figure~\ref{fig:neff_decomp}. On out-of-sample probabilistic metrics and multi-year drawdown ratios, \textbf{AssetTimeRGFFTFlow} wins decisively: relative to unscaled multi-asset baselines it lifts $2025\text{--}2026$ OOS Sharpe from $0.87$ to $1.05$ ($-13.2\% \to -9.7\%$ MaxDD), and relative to single-asset \texttt{BTC + 1D RG-Flow} over the full $3.4$ years it cuts maximum drawdown by $\mathbf{53\%}$ ($-26.7\% \to \mathbf{-12.5\%}$) and increases Calmar ratio by $\mathbf{2.7\times}$ ($0.33 \to \mathbf{0.90}$). Yet in raw annualized Sharpe, the multi-asset $2\text{D}$-flow portfolio beats single-asset \texttt{BTC + 1D RG-Flow} only modestly over $3.4$ years ($0.79$ vs.\ $0.70$) and essentially ties during $2025\text{--}2026$ ($1.05$ vs.\ $1.07$). Four quantitative mechanisms explain this phenomenon from first principles:
+
+\begin{proposition}[Eigenvalue Bound on Multi-Asset Diversification Breadth]
+Let $C \in \mathbb{R}^{N \times N}$ be the asset return correlation matrix with eigenvalues $\lambda_1 \ge \dots \ge \lambda_N > 0$ ($\sum_{m=1}^N \lambda_m = N$). Under equal marginal signal-to-noise ratio $\mathrm{IR}_0$ across eigenmodes, the maximum diversified portfolio Sharpe ratio is governed by the participation-ratio \emph{effective breadth}~\cite{grinold1989fundamental}:
+\begin{equation}
+    N_{\mathrm{eff}}(C) := \frac{(\mathrm{Tr}\,C)^2}{\|C\|_F^2} = \frac{\big(\sum_{m=1}^N \lambda_m\big)^2}{\sum_{m=1}^N \lambda_m^2} \in [1, N].
+\end{equation}
+\end{proposition}
+
+\begin{enumerate}
+    \item \textbf{Cross-Sectional Breadth Collapse ($N_{\mathrm{eff}} = 1.92$, Dropping to $1.3$--$1.6$ in $2025\text{--}2026$):} Substituting our empirical 10-asset eigenvalues ($\lambda_1 = 7.150, \lambda_2 = 0.463, \dots, \lambda_{10} = 0.212$) yields $N_{\mathrm{eff}} = 100 / 52.08 = \mathbf{1.92}$ effective independent assets---not $10$! Even more revealingly, Figure~\ref{fig:neff_decomp}(B) tracks the rolling 21-day participation ratio $N_{\mathrm{eff}}(t)$: during sideways $2024$, $N_{\mathrm{eff}}(t)$ reached $2.2$--$2.9$, allowing \texttt{10-Asset Combo + 2D Flow} to outperform \texttt{BTC + 1D Flow} by $\mathbf{+10.4\%}$ vs.\ $\mathbf{+1.6\%}$. From January 2025 onward, however, macro crypto correlation tightened and $N_{\mathrm{eff}}(t)$ collapsed to $\mathbf{1.25\text{--}1.65}$, leaving fewer than $1.6$ independent price degrees of freedom across the entire 10-coin universe.
+    \item \textbf{Altcoin Microstructure Noise and Secular Bear Drag:} During $2025\text{--}2026$, institutional inflows concentrated in \texttt{BTC} (producing clean, low-turnover trends where \texttt{BTC + 1D Flow} sat $91.1\%$ in cash and retained $65\%$ of gross return after $420\times$ turnover), whereas the nine altcoins suffered a $-53.3\%$ passive drawdown punctuated by retail false breakouts ($918.9\times$ turnover on 10-asset TSMOM, costing $54.9\%$ in cumulative fee drag vs.\ $18.0\%$ on \texttt{BTC + 1D Flow}).
+    \item \textbf{First-Order \texttt{PC1} Capture by \texttt{BTC + 1D Flow}:} Because \texttt{BTC} carries $>0.92$ loading on the dominant market eigenvector $q_1$ ($\lambda_1 = 71.5\%$ of total variance), a $1\text{D}$ spectral flow trained solely on \texttt{BTC} already forecasts the first-order systemic volatility factor. What the full $2\text{D}$ $(\text{Asset} \times \text{Time})$ flow adds is the remaining $28.5\%$ cross-sectional covariance and spread-tail geometry---decisive for multi-asset $\mathrm{VaR}$ calibration ($4.56\%$ vs.\ $24.38\%$) and multi-year drawdown control ($-12.5\%$ vs.\ $-26.7\%$), even when first-order \texttt{PC1} Sharpe is already harvested by \texttt{BTC + 1D Flow}.
+    \item \textbf{Denominator (Risk) vs.\ Numerator (Alpha) Division of Labor:} Normalizing flows optimize predictive density and tail calibration, compressing the \emph{denominator} of Sharpe and Calmar ratios without inventing directional drift where price-only altcoin XSMOM has near-zero $2025\text{--}2026$ Sharpe ($0.02$). Unlocking higher multi-asset numerator Sharpe requires orthogonal non-price covariates---specifically perpetual funding-rate carry, basis term structure, and open-interest liquidation crowding.
+\end{enumerate}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_capacity_and_neff.png}
+    \caption{Capacity scaling and breadth-collapse diagnostics: (A) $1.0\times$ ($\approx 320\text{k}$) vs.\ $1/10\text{th}$ ($\approx 30\text{k}$) parameter scaling on 24-hour $5\%$ $\mathrm{VaR}$ error and basket CRPS; (B) rolling 21-day effective independent assets $N_{\mathrm{eff}}(t)$ showing breadth collapse from $\sim 2.5$ ($2024$) to $\sim 1.4$ ($2025\text{--}2026$); (C) risk-adjusted comparison of single-asset \texttt{BTC + 1D Flow} vs.\ multi-asset $2\text{D}$ flows ($2.7\times$ higher $3.4\text{y}$ Calmar and $53\%$ smaller MaxDD, alongside near-equal $2025\text{--}2026$ Sharpe).}
+    \label{fig:neff_decomp}
+\end{figure}
+
+\section{Conclusion}
+We presented \textbf{AssetTimeRGFFTFlow}, a two-dimensional spatio-spectral normalizing flow that resolves the geometric asymmetry between unordered cross-sectional assets and shift-equivariant temporal horizons by composing training-fold correlation eigenmode whitening with an exact isometric \texttt{RealFFT} sandwich and a three-tier Wilsonian RG cascade. Across $14{,}872$ two-hour candles on a survivorship-bias-free 10-asset cryptocurrency universe, modeling the joint $10 \times 12$ space eliminates the catastrophic tail $\mathrm{VaR}$ underestimation of independent $1\text{D}$ flows ($24.38\% \to 4.56\%$--$5.22\%$), while $10\times$ parameter compression ($\approx 30\text{k}$ weights) demonstrates that spectral bottlenecking cures finite-sample UV overfitting and achieves the sharpest 24-hour basket CRPS ($176.0\text{ bps}$) and $0.90$ $3.4$-year Calmar ratio. Pairing generative flow tail sizing with a differentiable Schmitt-trigger Deep Momentum Network (\textbf{CostAwareRegimeDMN}) further lifts $2024\text{--}2026$ out-of-sample \texttt{BTC} Sharpe from $0.30$ to $1.03$ (Calmar $0.11 \to 1.00$), while revealing why fast zero-hysteresis rule-based exits remain advantageous across mean-reverting altcoins. Together with our effective-breadth decomposition ($N_{\mathrm{eff}} = 1.92$), these findings establish a modular division of labor between cost-aware regime policies and joint spatio-spectral normalizing flows.
+
+\begin{thebibliography}{12}
+\bibitem{moskowitz2012time}
+T.~J. Moskowitz, Y.~H. Ooi, and L.~H. Pedersen.
+\newblock Time series momentum.
+\newblock \emph{Journal of Financial Economics}, 104(2):228--250, 2012.
+
+\bibitem{jegadeesh1993returns}
+N.~Jegadeesh and S.~Titman.
+\newblock Returns to buying winners and selling losers: Implications for stock market efficiency.
+\newblock \emph{The Journal of Finance}, 48(1):65--91, 1993.
+
+\bibitem{blitz2011residual}
+D.~Blitz, J.~Huij, and M.~Martens.
+\newblock Residual momentum.
+\newblock \emph{Journal of Empirical Finance}, 18(3):506--521, 2011.
+
+\bibitem{moreira2017volatility}
+A.~Moreira and T.~Muir.
+\newblock Volatility-managed portfolios.
+\newblock \emph{The Journal of Finance}, 72(4):1611--1644, 2017.
+
+\bibitem{alaa2021fourier}
+A.~Alaa, A.~J. Chan, and M.~van~der Schaar.
+\newblock Generative time-series modeling with Fourier flows.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2021.
+
+\bibitem{dinh2017density}
+L.~Dinh, J.~Sohl-Dickstein, and S.~Bengio.
+\newblock Density estimation using Real NVP.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2017.
+
+\bibitem{wilson1971renormalization}
+K.~G. Wilson.
+\newblock Renormalization group and critical phenomena. I. Renormalization group and the Kadanoff scaling picture.
+\newblock \emph{Physical Review B}, 4(9):3174--3183, 1971.
+
+\bibitem{grinold1989fundamental}
+R.~C. Grinold.
+\newblock The fundamental law of active management.
+\newblock \emph{The Journal of Portfolio Management}, 15(3):30--37, 1989.
+
+\bibitem{daniel2016momentum}
+K.~Daniel and T.~J. Moskowitz.
+\newblock Momentum crashes.
+\newblock \emph{Journal of Financial Economics}, 122(2):221--247, 2016.
+
+\bibitem{gneiting2007strictly}
+T.~Gneiting and A.~E. Raftery.
+\newblock Strictly proper scoring rules, prediction, and estimation.
+\newblock \emph{Journal of the American Statistical Association}, 102(477):359--378, 2007.
+
+\bibitem{garleanu2013dynamic}
+N.~G\^{a}rleanu and L.~H. Pedersen.
+\newblock Dynamic trading with predictable returns and transaction costs.
+\newblock \emph{The Journal of Finance}, 68(6):2309--2340, 2013.
+
+\bibitem{lim2019enhancing}
+B.~Lim, S.~Zohren, and S.~Roberts.
+\newblock Enhancing time-series momentum strategies using deep neural networks.
+\newblock \emph{The Journal of Financial Data Science}, 1(4):19--38, 2019.
+\end{thebibliography}
+
+\end{document}

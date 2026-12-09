@@ -1,0 +1,369 @@
+{
+  "panel_span": "2023-06-29 -> 2026-11-28",
+  "walkforward_2024_span": "2024-01-01 -> 2026-11-28",
+  "walkforward_2025_span": "2025-03-18 -> 2026-11-28",
+  "total_bars": 14872,
+  "start_wf_idx": 2127,
+  "start_50_idx": 7436,
+  "full_3_4y": {
+    "0a. Single-Asset BTC Buy & Hold": {
+      "net_cum_pct": 97.1,
+      "cagr_pct": 21.97,
+      "gross_cum_pct": 97.1,
+      "net_sharpe": 0.67,
+      "calmar": 0.4,
+      "max_dd_pct": -55.42,
+      "avg_gross_exp_pct": 100.0,
+      "active_bars_pct": 100.0,
+      "total_turnover_x": 1.0
+    },
+    "0b. Equal-Weight 10-Coin Buy & Hold": {
+      "net_cum_pct": 36.19,
+      "cagr_pct": 9.46,
+      "gross_cum_pct": 36.19,
+      "net_sharpe": 0.47,
+      "calmar": 0.12,
+      "max_dd_pct": -76.1,
+      "avg_gross_exp_pct": 100.0,
+      "active_bars_pct": 100.0,
+      "total_turnover_x": 1.0
+    },
+    "1a. Single-Asset BTC TSMOM": {
+      "net_cum_pct": 29.92,
+      "cagr_pct": 7.96,
+      "gross_cum_pct": 53.22,
+      "net_sharpe": 0.5,
+      "calmar": 0.21,
+      "max_dd_pct": -38.34,
+      "avg_gross_exp_pct": 9.0,
+      "active_bars_pct": 9.0,
+      "total_turnover_x": 550.0
+    },
+    "1b. Single-Asset BTC TSMOM + 1D RG-Flow": {
+      "net_cum_pct": 33.62,
+      "cagr_pct": 8.86,
+      "gross_cum_pct": 51.57,
+      "net_sharpe": 0.7,
+      "calmar": 0.33,
+      "max_dd_pct": -26.73,
+      "avg_gross_exp_pct": 6.8,
+      "active_bars_pct": 9.0,
+      "total_turnover_x": 420.0
+    },
+    "2a. 10-Asset Independent-Slot TSMOM": {
+      "net_cum_pct": 72.96,
+      "cagr_pct": 17.4,
+      "gross_cum_pct": 127.86,
+      "net_sharpe": 0.7,
+      "calmar": 0.58,
+      "max_dd_pct": -29.91,
+      "avg_gross_exp_pct": 14.4,
+      "active_bars_pct": 32.7,
+      "total_turnover_x": 918.9
+    },
+    "2b. 10-Asset TSMOM + 2D RG-FFTFlow": {
+      "net_cum_pct": 63.32,
+      "cagr_pct": 15.44,
+      "gross_cum_pct": 106.58,
+      "net_sharpe": 0.71,
+      "calmar": 0.53,
+      "max_dd_pct": -28.93,
+      "avg_gross_exp_pct": 12.1,
+      "active_bars_pct": 32.7,
+      "total_turnover_x": 783.3
+    },
+    "3. 10-Asset Beta-Neutral XSMOM": {
+      "net_cum_pct": 2.45,
+      "cagr_pct": 0.71,
+      "gross_cum_pct": 13.47,
+      "net_sharpe": 0.12,
+      "calmar": 0.04,
+      "max_dd_pct": -15.84,
+      "avg_gross_exp_pct": 20.7,
+      "active_bars_pct": 22.4,
+      "total_turnover_x": 340.5
+    },
+    "4a. 10-Asset Combo + 1D BTC Flow Gate": {
+      "net_cum_pct": 48.84,
+      "cagr_pct": 12.35,
+      "gross_cum_pct": 86.05,
+      "net_sharpe": 0.74,
+      "calmar": 0.74,
+      "max_dd_pct": -16.76,
+      "avg_gross_exp_pct": 17.9,
+      "active_bars_pct": 44.0,
+      "total_turnover_x": 743.9
+    },
+    "4b. 10-Asset Combo + 2D RG-FFTFlow": {
+      "net_cum_pct": 44.16,
+      "cagr_pct": 11.3,
+      "gross_cum_pct": 77.33,
+      "net_sharpe": 0.79,
+      "calmar": 0.9,
+      "max_dd_pct": -12.54,
+      "avg_gross_exp_pct": 16.6,
+      "active_bars_pct": 44.0,
+      "total_turnover_x": 690.3
+    }
+  },
+  "oos_2024_2026": {
+    "0a. Single-Asset BTC Buy & Hold": {
+      "net_cum_pct": 41.07,
+      "cagr_pct": 12.56,
+      "gross_cum_pct": 41.07,
+      "net_sharpe": 0.49,
+      "calmar": 0.23,
+      "max_dd_pct": -55.42,
+      "avg_gross_exp_pct": 100.0,
+      "active_bars_pct": 100.0,
+      "total_turnover_x": 1.0
+    },
+    "0b. Equal-Weight 10-Coin Buy & Hold": {
+      "net_cum_pct": -36.47,
+      "cagr_pct": -14.45,
+      "gross_cum_pct": -36.47,
+      "net_sharpe": 0.13,
+      "calmar": -0.19,
+      "max_dd_pct": -76.1,
+      "avg_gross_exp_pct": 100.0,
+      "active_bars_pct": 100.0,
+      "total_turnover_x": 1.0
+    },
+    "1a. Single-Asset BTC TSMOM": {
+      "net_cum_pct": 8.93,
+      "cagr_pct": 2.98,
+      "gross_cum_pct": 26.48,
+      "net_sharpe": 0.25,
+      "calmar": 0.08,
+      "max_dd_pct": -38.34,
+      "avg_gross_exp_pct": 9.4,
+      "active_bars_pct": 9.4,
+      "total_turnover_x": 498.0
+    },
+    "1b. Single-Asset BTC TSMOM + 1D RG-Flow": {
+      "net_cum_pct": 12.03,
+      "cagr_pct": 3.98,
+      "gross_cum_pct": 25.11,
+      "net_sharpe": 0.37,
+      "calmar": 0.15,
+      "max_dd_pct": -26.73,
+      "avg_gross_exp_pct": 6.9,
+      "active_bars_pct": 9.4,
+      "total_turnover_x": 368.0
+    },
+    "2a. 10-Asset Independent-Slot TSMOM": {
+      "net_cum_pct": 38.58,
+      "cagr_pct": 11.88,
+      "gross_cum_pct": 76.12,
+      "net_sharpe": 0.52,
+      "calmar": 0.4,
+      "max_dd_pct": -29.91,
+      "avg_gross_exp_pct": 14.5,
+      "active_bars_pct": 32.0,
+      "total_turnover_x": 799.1
+    },
+    "2b. 10-Asset TSMOM + 2D RG-FFTFlow": {
+      "net_cum_pct": 30.85,
+      "cagr_pct": 9.69,
+      "gross_cum_pct": 59.67,
+      "net_sharpe": 0.5,
+      "calmar": 0.33,
+      "max_dd_pct": -28.93,
+      "avg_gross_exp_pct": 11.8,
+      "active_bars_pct": 32.0,
+      "total_turnover_x": 663.5
+    },
+    "3. 10-Asset Beta-Neutral XSMOM": {
+      "net_cum_pct": 11.17,
+      "cagr_pct": 3.71,
+      "gross_cum_pct": 20.84,
+      "net_sharpe": 0.37,
+      "calmar": 0.23,
+      "max_dd_pct": -15.84,
+      "avg_gross_exp_pct": 20.3,
+      "active_bars_pct": 21.9,
+      "total_turnover_x": 278.0
+    },
+    "4a. 10-Asset Combo + 1D BTC Flow Gate": {
+      "net_cum_pct": 34.32,
+      "cagr_pct": 10.68,
+      "gross_cum_pct": 62.43,
+      "net_sharpe": 0.65,
+      "calmar": 0.64,
+      "max_dd_pct": -16.76,
+      "avg_gross_exp_pct": 17.3,
+      "active_bars_pct": 43.1,
+      "total_turnover_x": 633.3
+    },
+    "4b. 10-Asset Combo + 2D RG-FFTFlow": {
+      "net_cum_pct": 30.1,
+      "cagr_pct": 9.47,
+      "gross_cum_pct": 54.81,
+      "net_sharpe": 0.69,
+      "calmar": 0.76,
+      "max_dd_pct": -12.54,
+      "avg_gross_exp_pct": 15.8,
+      "active_bars_pct": 43.1,
+      "total_turnover_x": 579.6
+    }
+  },
+  "oos_2025_2026": {
+    "0a. Single-Asset BTC Buy & Hold": {
+      "net_cum_pct": -27.68,
+      "cagr_pct": -17.39,
+      "gross_cum_pct": -27.68,
+      "net_sharpe": -0.26,
+      "calmar": -0.31,
+      "max_dd_pct": -55.42,
+      "avg_gross_exp_pct": 100.0,
+      "active_bars_pct": 100.0,
+      "total_turnover_x": 1.0
+    },
+    "0b. Equal-Weight 10-Coin Buy & Hold": {
+      "net_cum_pct": -53.27,
+      "cagr_pct": -36.14,
+      "gross_cum_pct": -53.27,
+      "net_sharpe": -0.41,
+      "calmar": -0.49,
+      "max_dd_pct": -73.95,
+      "avg_gross_exp_pct": 100.0,
+      "active_bars_pct": 100.0,
+      "total_turnover_x": 1.0
+    },
+    "1a. Single-Asset BTC TSMOM": {
+      "net_cum_pct": 29.8,
+      "cagr_pct": 16.62,
+      "gross_cum_pct": 40.83,
+      "net_sharpe": 0.96,
+      "calmar": 1.1,
+      "max_dd_pct": -15.13,
+      "avg_gross_exp_pct": 8.9,
+      "active_bars_pct": 8.9,
+      "total_turnover_x": 272.0
+    },
+    "1b. Single-Asset BTC TSMOM + 1D RG-Flow": {
+      "net_cum_pct": 22.57,
+      "cagr_pct": 12.75,
+      "gross_cum_pct": 30.47,
+      "net_sharpe": 1.07,
+      "calmar": 1.3,
+      "max_dd_pct": -9.77,
+      "avg_gross_exp_pct": 6.8,
+      "active_bars_pct": 8.9,
+      "total_turnover_x": 208.1
+    },
+    "2a. 10-Asset Independent-Slot TSMOM": {
+      "net_cum_pct": 38.28,
+      "cagr_pct": 21.05,
+      "gross_cum_pct": 59.51,
+      "net_sharpe": 0.83,
+      "calmar": 1.0,
+      "max_dd_pct": -21.11,
+      "avg_gross_exp_pct": 14.8,
+      "active_bars_pct": 29.3,
+      "total_turnover_x": 476.1
+    },
+    "2b. 10-Asset TSMOM + 2D RG-FFTFlow": {
+      "net_cum_pct": 32.31,
+      "cagr_pct": 17.95,
+      "gross_cum_pct": 49.62,
+      "net_sharpe": 0.82,
+      "calmar": 0.95,
+      "max_dd_pct": -18.81,
+      "avg_gross_exp_pct": 12.4,
+      "active_bars_pct": 29.3,
+      "total_turnover_x": 409.8
+    },
+    "3. 10-Asset Beta-Neutral XSMOM": {
+      "net_cum_pct": -0.24,
+      "cagr_pct": -0.14,
+      "gross_cum_pct": 3.73,
+      "net_sharpe": 0.02,
+      "calmar": -0.01,
+      "max_dd_pct": -13.45,
+      "avg_gross_exp_pct": 16.3,
+      "active_bars_pct": 17.9,
+      "total_turnover_x": 130.0
+    },
+    "4a. 10-Asset Combo + 1D BTC Flow Gate": {
+      "net_cum_pct": 27.29,
+      "cagr_pct": 15.29,
+      "gross_cum_pct": 42.0,
+      "net_sharpe": 0.94,
+      "calmar": 1.28,
+      "max_dd_pct": -11.91,
+      "avg_gross_exp_pct": 16.5,
+      "active_bars_pct": 39.0,
+      "total_turnover_x": 364.5
+    },
+    "4b. 10-Asset Combo + 2D RG-FFTFlow": {
+      "net_cum_pct": 20.48,
+      "cagr_pct": 11.61,
+      "gross_cum_pct": 33.24,
+      "net_sharpe": 0.89,
+      "calmar": 0.94,
+      "max_dd_pct": -12.39,
+      "avg_gross_exp_pct": 14.7,
+      "active_bars_pct": 39.0,
+      "total_turnover_x": 335.7
+    }
+  },
+  "calendar_years": {
+    "2023": {
+      "0a. Single-Asset BTC Buy & Hold": 39.72,
+      "0b. Equal-Weight 10-Coin Buy & Hold": 114.39,
+      "1a. Single-Asset BTC TSMOM": 19.27,
+      "1b. Single-Asset BTC TSMOM + 1D RG-Flow": 19.27,
+      "2a. 10-Asset Independent-Slot TSMOM": 24.81,
+      "2b. 10-Asset TSMOM + 2D RG-FFTFlow": 24.81,
+      "3. 10-Asset Beta-Neutral XSMOM": -7.85,
+      "4a. 10-Asset Combo + 1D BTC Flow Gate": 10.8,
+      "4b. 10-Asset Combo + 2D RG-FFTFlow": 10.8
+    },
+    "2024": {
+      "0a. Single-Asset BTC Buy & Hold": 121.92,
+      "0b. Equal-Weight 10-Coin Buy & Hold": 87.1,
+      "1a. Single-Asset BTC TSMOM": 0.38,
+      "1b. Single-Asset BTC TSMOM + 1D RG-Flow": 1.59,
+      "2a. 10-Asset Independent-Slot TSMOM": 6.45,
+      "2b. 10-Asset TSMOM + 2D RG-FFTFlow": 2.38,
+      "3. 10-Asset Beta-Neutral XSMOM": 12.38,
+      "4a. 10-Asset Combo + 1D BTC Flow Gate": 6.21,
+      "4b. 10-Asset Combo + 2D RG-FFTFlow": 10.38
+    },
+    "2025": {
+      "0a. Single-Asset BTC Buy & Hold": -6.96,
+      "0b. Equal-Weight 10-Coin Buy & Hold": -39.92,
+      "1a. Single-Asset BTC TSMOM": -19.06,
+      "1b. Single-Asset BTC TSMOM + 1D RG-Flow": -12.92,
+      "2a. 10-Asset Independent-Slot TSMOM": -4.22,
+      "2b. 10-Asset TSMOM + 2D RG-FFTFlow": -4.07,
+      "3. 10-Asset Beta-Neutral XSMOM": -5.24,
+      "4a. 10-Asset Combo + 1D BTC Flow Gate": 0.07,
+      "4b. 10-Asset Combo + 2D RG-FFTFlow": -1.1
+    },
+    "2026": {
+      "0a. Single-Asset BTC Buy & Hold": -31.67,
+      "0b. Equal-Weight 10-Coin Buy & Hold": -43.49,
+      "1a. Single-Asset BTC TSMOM": 34.07,
+      "1b. Single-Asset BTC TSMOM + 1D RG-Flow": 26.63,
+      "2a. 10-Asset Independent-Slot TSMOM": 35.94,
+      "2b. 10-Asset TSMOM + 2D RG-FFTFlow": 33.24,
+      "3. 10-Asset Beta-Neutral XSMOM": 4.34,
+      "4a. 10-Asset Combo + 1D BTC Flow Gate": 26.36,
+      "4b. 10-Asset Combo + 2D RG-FFTFlow": 19.16
+    }
+  },
+  "eigenvalues": [
+    7.150171756744385,
+    0.4628283381462097,
+    0.40051785111427307,
+    0.3820793330669403,
+    0.3337319493293762,
+    0.30940452218055725,
+    0.27966994047164917,
+    0.2495177835226059,
+    0.22015367448329926,
+    0.2119249850511551
+  ]
+}

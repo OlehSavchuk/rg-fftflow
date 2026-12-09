@@ -1,0 +1,108 @@
+{
+  "oos_period": "2025-03-18 -> 2026-11-28",
+  "oos_bars": 7435,
+  "probabilistic_120d_oos": {
+    "1. Pooled 1D Per-Asset RG-FFTFlow": {
+      "joint_120d_ll_nats": 395.87,
+      "basket_24h_crps_bps": 190.01,
+      "disp_24h_crps_bps": 167.1,
+      "basket_var05_breach_pct": 24.38,
+      "basket_var05_calib_err_pct": 19.38
+    },
+    "2. 2D Factor Time-Domain RealNVP (No FFT/RG)": {
+      "joint_120d_ll_nats": 471.17,
+      "basket_24h_crps_bps": 177.01,
+      "disp_24h_crps_bps": 46.09,
+      "basket_var05_breach_pct": 7.09,
+      "basket_var05_calib_err_pct": 2.09
+    },
+    "3. 2D Asset x Time RG-FFTFlow (Ours)": {
+      "joint_120d_ll_nats": 465.73,
+      "basket_24h_crps_bps": 177.19,
+      "disp_24h_crps_bps": 53.11,
+      "basket_var05_breach_pct": 4.56,
+      "basket_var05_calib_err_pct": 0.44
+    }
+  },
+  "portfolio_oos_3bps": {
+    "1. 10-Asset Combo (No Flow Sizing)": {
+      "net_cum_pct": 26.3,
+      "cagr_pct": 14.76,
+      "gross_cum_pct": 40.67,
+      "net_sharpe": 0.87,
+      "calmar": 1.12,
+      "max_dd_pct": -13.18,
+      "avg_gross_exp_pct": 17.4,
+      "active_bars_pct": 39.2,
+      "total_turnover_x": 359.3
+    },
+    "2. Combo + 1D BTC Macro Gate (Stage 1)": {
+      "net_cum_pct": 27.21,
+      "cagr_pct": 15.24,
+      "gross_cum_pct": 41.0,
+      "net_sharpe": 1.01,
+      "calmar": 1.49,
+      "max_dd_pct": -10.25,
+      "avg_gross_exp_pct": 15.6,
+      "active_bars_pct": 39.2,
+      "total_turnover_x": 343.1
+    },
+    "3. Combo + Pooled 1D Flow (Indep CVaR)": {
+      "net_cum_pct": 24.24,
+      "cagr_pct": 13.65,
+      "gross_cum_pct": 37.14,
+      "net_sharpe": 1.03,
+      "calmar": 1.43,
+      "max_dd_pct": -9.52,
+      "avg_gross_exp_pct": 14.8,
+      "active_bars_pct": 39.2,
+      "total_turnover_x": 329.2
+    },
+    "4. Combo + 2D RealNVP (No FFT/RG)": {
+      "net_cum_pct": 18.83,
+      "cagr_pct": 10.71,
+      "gross_cum_pct": 30.83,
+      "net_sharpe": 0.9,
+      "calmar": 1.17,
+      "max_dd_pct": -9.14,
+      "avg_gross_exp_pct": 13.9,
+      "active_bars_pct": 39.2,
+      "total_turnover_x": 320.7
+    },
+    "5. Combo + 2D Asset x Time RG-FFTFlow": {
+      "net_cum_pct": 24.33,
+      "cagr_pct": 13.7,
+      "gross_cum_pct": 37.17,
+      "net_sharpe": 1.05,
+      "calmar": 1.42,
+      "max_dd_pct": -9.65,
+      "avg_gross_exp_pct": 14.5,
+      "active_bars_pct": 39.2,
+      "total_turnover_x": 327.5
+    }
+  },
+  "learned_eigenvalues": [
+    7.145133018493652,
+    0.4622385799884796,
+    0.4019604027271271,
+    0.3830036520957947,
+    0.3321996331214905,
+    0.3108304440975189,
+    0.2822028398513794,
+    0.2502704858779907,
+    0.22125524282455444,
+    0.21090592443943024
+  ],
+  "learned_student_t_dfs": [
+    4.559755802154541,
+    4.529845714569092,
+    4.5751752853393555,
+    4.5489959716796875,
+    4.5813188552856445,
+    4.533656120300293,
+    4.605839729309082,
+    4.551795482635498,
+    4.559772491455078,
+    4.583681106567383
+  ]
+}

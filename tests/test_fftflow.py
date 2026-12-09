@@ -2,7 +2,7 @@
 
 import torch
 
-from fftflow import ConditionalFFTFlow, FFTFlow, RGFFTFlow, RealFFT
+from fftflow import AssetTimeRGFFTFlow, ConditionalFFTFlow, FFTFlow, RGFFTFlow, RealFFT
 from fftflow.baselines import FourierFlowICLR2021
 
 
@@ -108,9 +108,73 @@ def test_rg_fftflow_and_fourier_flows_exact_jacobian() -> None:
         assert torch.allclose(ldj_f[0], exact_ldj, atol=1e-10)
 
 
+def test_asset_time_rg_fftflow_exact_jacobian_and_sampling() -> None:
+    torch.manual_seed(123)
+    n_assets, lookback, horizon = 6, 36, 8
+    for use_rg in (True, False):
+        model = AssetTimeRGFFTFlow(
+            n_assets=n_assets,
+            lookback=lookback,
+            horizon=horizon,
+            in_channels=7,
+            context_dim=16,
+            macro_asset_modes=2,
+            ir_time_modes=1,
+            macro_ir_layers=2,
+            idio_ir_layers=2,
+            uv_layers=2,
+            use_spectral_rg=use_rg,
+        ).double()
+
+        # Fit nontrivial correlated cross-asset eigenbasis
+        y_tr = torch.randn(120, n_assets, horizon, dtype=torch.float64)
+        market = torch.randn(120, 1, horizon, dtype=torch.float64) * 1.5
+        y_tr = (y_tr * 0.5 + market) * 0.01
+        s_tr = torch.full((120, n_assets, 1), 0.01, dtype=torch.float64)
+        model.fit_asset_basis(y_tr, s_tr)
+        model = model.double()
+        model.eval()
+
+        # Randomize coupling weights away from zero-init so every cascade/RealNVP is nontrivial
+        for m in model.bijector.modules():
+            if isinstance(m, torch.nn.Linear):
+                torch.nn.init.normal_(m.weight, std=0.07)
+                torch.nn.init.normal_(m.bias, std=0.03)
+
+        dim = n_assets * horizon
+        z = torch.randn(3, dim, dtype=torch.float64)
+        ctx = torch.randn(3, 16, dtype=torch.float64)
+        u, ldj_f = model.bijector.forward(z, context=ctx)
+        z_rec, ldj_i = model.bijector.inverse(u, context=ctx)
+
+        assert torch.allclose(z, z_rec, atol=1e-10)
+        assert torch.allclose(ldj_f, -ldj_i, atol=1e-10)
+
+        # Full 48x48 autograd Jacobian determinant check
+        jac = torch.autograd.functional.jacobian(
+            lambda inp: model.bijector.forward(inp.unsqueeze(0), context=ctx[:1])[0].squeeze(0),
+            z[0],
+        )
+        _, exact_ldj = torch.linalg.slogdet(jac)
+        assert torch.allclose(ldj_f[0], exact_ldj, atol=1e-10)
+
+        # End-to-end log_prob + trajectory sampling check
+        x_past = torch.randn(4, n_assets, lookback, 7, dtype=torch.float64)
+        scale = torch.full((4, n_assets, 1), 0.01, dtype=torch.float64)
+        y_fut = torch.randn(4, n_assets, horizon, dtype=torch.float64) * 0.01
+        lp = model.log_prob(y_fut, x_past, scale)
+        assert lp.shape == (4,)
+        assert torch.isfinite(lp).all()
+
+        sims = model.sample_trajectories(x_past, scale, num_samples=32)
+        assert sims.shape == (4, 32, n_assets, horizon)
+        assert torch.isfinite(sims).all()
+
+
 if __name__ == "__main__":
     test_realfft_orthogonality_and_invertibility()
     test_fftflow_exact_jacobian_and_invertibility()
     test_conditional_fftflow_end_to_end()
     test_rg_fftflow_and_fourier_flows_exact_jacobian()
-    print("All FFTFlow, RG-FFTFlow & FourierFlow mathematical & Jacobian checks PASSED!")
+    test_asset_time_rg_fftflow_exact_jacobian_and_sampling()
+    print("All FFTFlow, RG-FFTFlow, FourierFlow & 2D AssetTimeRGFFTFlow Jacobian checks PASSED!")

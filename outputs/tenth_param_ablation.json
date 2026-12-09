@@ -1,0 +1,123 @@
+{
+  "probabilistic_4fold": {
+    "1/10th Full 2D Time RealNVP": {
+      "params": 29307,
+      "param_ratio_vs_319k": 0.092,
+      "joint_120d_ll_nats": 469.79,
+      "basket_24h_crps_bps": 177.72,
+      "disp_24h_crps_bps": 46.26,
+      "basket_var05_breach_pct": 8.42,
+      "basket_var05_calib_err_pct": 3.42
+    },
+    "1/10th Full 2D Spectral Flow": {
+      "params": 29307,
+      "param_ratio_vs_319k": 0.092,
+      "joint_120d_ll_nats": 464.17,
+      "basket_24h_crps_bps": 176.02,
+      "disp_24h_crps_bps": 51.36,
+      "basket_var05_breach_pct": 5.88,
+      "basket_var05_calib_err_pct": 0.88
+    },
+    "1/10th 2D RG-FFTFlow (3-Tier)": {
+      "params": 30988,
+      "param_ratio_vs_319k": 0.097,
+      "joint_120d_ll_nats": 465.55,
+      "basket_24h_crps_bps": 176.17,
+      "disp_24h_crps_bps": 53.02,
+      "basket_var05_breach_pct": 5.22,
+      "basket_var05_calib_err_pct": 0.22
+    }
+  },
+  "trading_6fold": {
+    "1/10th Full 2D Time RealNVP": {
+      "full_3_4y": {
+        "net_cum_pct": 39.41,
+        "cagr_pct": 10.22,
+        "gross_cum_pct": 72.17,
+        "net_sharpe": 0.72,
+        "calmar": 0.79,
+        "max_dd_pct": -12.97,
+        "avg_gross_exp_pct": 16.8,
+        "active_bars_pct": 44.0,
+        "total_turnover_x": 703.5
+      },
+      "oos_2025_2026": {
+        "net_cum_pct": 17.52,
+        "cagr_pct": 9.98,
+        "gross_cum_pct": 30.29,
+        "net_sharpe": 0.76,
+        "calmar": 0.78,
+        "max_dd_pct": -12.78,
+        "avg_gross_exp_pct": 14.9,
+        "active_bars_pct": 39.0,
+        "total_turnover_x": 344.0
+      },
+      "years": {
+        "2023": 10.8,
+        "2024": 9.65,
+        "2025": -1.76,
+        "2026": 16.78
+      }
+    },
+    "1/10th Full 2D Spectral Flow": {
+      "full_3_4y": {
+        "net_cum_pct": 44.52,
+        "cagr_pct": 11.38,
+        "gross_cum_pct": 78.39,
+        "net_sharpe": 0.78,
+        "calmar": 0.9,
+        "max_dd_pct": -12.65,
+        "avg_gross_exp_pct": 16.9,
+        "active_bars_pct": 44.0,
+        "total_turnover_x": 701.9
+      },
+      "oos_2025_2026": {
+        "net_cum_pct": 19.7,
+        "cagr_pct": 11.19,
+        "gross_cum_pct": 32.79,
+        "net_sharpe": 0.82,
+        "calmar": 0.88,
+        "max_dd_pct": -12.65,
+        "avg_gross_exp_pct": 15.2,
+        "active_bars_pct": 39.0,
+        "total_turnover_x": 345.8
+      },
+      "years": {
+        "2023": 10.8,
+        "2024": 10.68,
+        "2025": -1.72,
+        "2026": 19.87
+      }
+    },
+    "1/10th 2D RG-FFTFlow (3-Tier)": {
+      "full_3_4y": {
+        "net_cum_pct": 39.96,
+        "cagr_pct": 10.34,
+        "gross_cum_pct": 72.49,
+        "net_sharpe": 0.72,
+        "calmar": 0.8,
+        "max_dd_pct": -12.95,
+        "avg_gross_exp_pct": 16.8,
+        "active_bars_pct": 44.0,
+        "total_turnover_x": 696.7
+      },
+      "oos_2025_2026": {
+        "net_cum_pct": 17.25,
+        "cagr_pct": 9.84,
+        "gross_cum_pct": 29.87,
+        "net_sharpe": 0.75,
+        "calmar": 0.79,
+        "max_dd_pct": -12.43,
+        "avg_gross_exp_pct": 15.0,
+        "active_bars_pct": 39.0,
+        "total_turnover_x": 340.8
+      },
+      "years": {
+        "2023": 10.8,
+        "2024": 9.1,
+        "2025": -2.49,
+        "2026": 18.7
+      }
+    }
+  }
+}

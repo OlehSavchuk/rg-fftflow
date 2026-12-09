@@ -1,0 +1,221 @@
+{
+  "dmn_params": 871,
+  "results": {
+    "A1. BTC Naive Classifier NN": {
+      "oos_2024_2026": {
+        "net_cum_pct": -56.48,
+        "cagr_pct": -24.88,
+        "gross_cum_pct": 43.76,
+        "net_sharpe": -0.58,
+        "calmar": -0.38,
+        "max_dd_pct": -65.46,
+        "avg_gross_exp_pct": 57.7,
+        "active_bars_pct": 57.7,
+        "total_turnover_x": 3982.0
+      },
+      "years": {
+        "2024": -30.11,
+        "2025": -15.08,
+        "2026": -26.67
+      }
+    },
+    "A2. BTC Simple TSMOM (Rule)": {
+      "oos_2024_2026": {
+        "net_cum_pct": 8.93,
+        "cagr_pct": 2.98,
+        "gross_cum_pct": 26.48,
+        "net_sharpe": 0.25,
+        "calmar": 0.08,
+        "max_dd_pct": -38.34,
+        "avg_gross_exp_pct": 9.4,
+        "active_bars_pct": 9.4,
+        "total_turnover_x": 498.0
+      },
+      "years": {
+        "2024": 0.38,
+        "2025": -19.06,
+        "2026": 34.07
+      }
+    },
+    "A3. BTC Simple TSMOM + 1D Flow": {
+      "oos_2024_2026": {
+        "net_cum_pct": 9.15,
+        "cagr_pct": 3.06,
+        "gross_cum_pct": 21.99,
+        "net_sharpe": 0.3,
+        "calmar": 0.11,
+        "max_dd_pct": -28.53,
+        "avg_gross_exp_pct": 6.8,
+        "active_bars_pct": 9.4,
+        "total_turnover_x": 370.5
+      },
+      "years": {
+        "2024": -0.53,
+        "2025": -12.99,
+        "2026": 26.12
+      }
+    },
+    "A4. BTC Cost-Aware Regime DMN": {
+      "oos_2024_2026": {
+        "net_cum_pct": 39.45,
+        "cagr_pct": 12.12,
+        "gross_cum_pct": 42.9,
+        "net_sharpe": 0.79,
+        "calmar": 0.59,
+        "max_dd_pct": -20.45,
+        "avg_gross_exp_pct": 10.9,
+        "active_bars_pct": 17.2,
+        "total_turnover_x": 81.4
+      },
+      "years": {
+        "2024": 18.29,
+        "2025": -10.97,
+        "2026": 32.4
+      }
+    },
+    "A5. BTC Regime DMN + 1D Flow": {
+      "oos_2024_2026": {
+        "net_cum_pct": 38.05,
+        "cagr_pct": 11.73,
+        "gross_cum_pct": 40.41,
+        "net_sharpe": 1.03,
+        "calmar": 1.0,
+        "max_dd_pct": -11.73,
+        "avg_gross_exp_pct": 8.1,
+        "active_bars_pct": 17.2,
+        "total_turnover_x": 56.6
+      },
+      "years": {
+        "2024": 22.38,
+        "2025": -6.74,
+        "2026": 20.95
+      }
+    },
+    "B1. 10-Coin Naive Classifier NN": {
+      "oos_2024_2026": {
+        "net_cum_pct": -77.49,
+        "cagr_pct": -40.12,
+        "gross_cum_pct": 76.43,
+        "net_sharpe": -0.69,
+        "calmar": -0.48,
+        "max_dd_pct": -83.98,
+        "avg_gross_exp_pct": 75.1,
+        "active_bars_pct": 91.8,
+        "total_turnover_x": 6861.9
+      },
+      "years": {
+        "2024": -28.14,
+        "2025": -34.43,
+        "2026": -52.22
+      }
+    },
+    "B2. 10-Coin Simple TSMOM (Rule)": {
+      "oos_2024_2026": {
+        "net_cum_pct": 38.58,
+        "cagr_pct": 11.88,
+        "gross_cum_pct": 76.12,
+        "net_sharpe": 0.52,
+        "calmar": 0.4,
+        "max_dd_pct": -29.91,
+        "avg_gross_exp_pct": 14.5,
+        "active_bars_pct": 32.0,
+        "total_turnover_x": 799.1
+      },
+      "years": {
+        "2024": 6.45,
+        "2025": -4.22,
+        "2026": 35.94
+      }
+    },
+    "B3. 10-Coin TSMOM + 2D Flow": {
+      "oos_2024_2026": {
+        "net_cum_pct": 30.18,
+        "cagr_pct": 9.49,
+        "gross_cum_pct": 59.93,
+        "net_sharpe": 0.53,
+        "calmar": 0.42,
+        "max_dd_pct": -22.63,
+        "avg_gross_exp_pct": 11.3,
+        "active_bars_pct": 32.0,
+        "total_turnover_x": 686.1
+      },
+      "years": {
+        "2024": 5.46,
+        "2025": -2.59,
+        "2026": 26.73
+      }
+    },
+    "B4. 10-Coin Unconstrained DMN": {
+      "oos_2024_2026": {
+        "net_cum_pct": 25.64,
+        "cagr_pct": 8.17,
+        "gross_cum_pct": 36.38,
+        "net_sharpe": 0.41,
+        "calmar": 0.23,
+        "max_dd_pct": -35.36,
+        "avg_gross_exp_pct": 25.3,
+        "active_bars_pct": 60.6,
+        "total_turnover_x": 273.4
+      },
+      "years": {
+        "2024": 25.24,
+        "2025": -19.6,
+        "2026": 24.77
+      }
+    },
+    "B5. 10-Coin Unconstr. DMN + 2D Flow": {
+      "oos_2024_2026": {
+        "net_cum_pct": 9.07,
+        "cagr_pct": 3.03,
+        "gross_cum_pct": 17.7,
+        "net_sharpe": 0.25,
+        "calmar": 0.11,
+        "max_dd_pct": -27.16,
+        "avg_gross_exp_pct": 19.0,
+        "active_bars_pct": 60.6,
+        "total_turnover_x": 253.8
+      },
+      "years": {
+        "2024": 9.48,
+        "2025": -14.68,
+        "2026": 16.76
+      }
+    },
+    "B6. 10-Coin Z2-Sym DMN (Indep)": {
+      "oos_2024_2026": {
+        "net_cum_pct": 14.22,
+        "cagr_pct": 4.68,
+        "gross_cum_pct": 21.2,
+        "net_sharpe": 0.3,
+        "calmar": 0.14,
+        "max_dd_pct": -34.31,
+        "avg_gross_exp_pct": 16.8,
+        "active_bars_pct": 35.1,
+        "total_turnover_x": 197.7
+      },
+      "years": {
+        "2024": 8.05,
+        "2025": -23.54,
+        "2026": 38.25
+      }
+    },
+    "B7. 10-Coin Z2-Sym DMN + 2D Flow": {
+      "oos_2024_2026": {
+        "net_cum_pct": 11.2,
+        "cagr_pct": 3.72,
+        "gross_cum_pct": 17.07,
+        "net_sharpe": 0.28,
+        "calmar": 0.15,
+        "max_dd_pct": -24.41,
+        "avg_gross_exp_pct": 12.3,
+        "active_bars_pct": 35.1,
+        "total_turnover_x": 171.5
+      },
+      "years": {
+        "2024": 4.09,
+        "2025": -16.63,
+        "2026": 28.13
+      }
+    }
+  }
+}

@@ -8,7 +8,9 @@
 
 **`rg-fftflow`** is a PyTorch framework for **exact-likelihood multi-horizon financial trajectory modeling** and **regime-selective systematic execution**. Originating from spectral normalizing flows for 1D Euclidean $\phi^4$ lattice field theory ([`OlehSavchuk/FFTFlow`](https://github.com/OlehSavchuk/FFTFlow)), this repository introduces **Wilsonian Infrared–Ultraviolet (IR–UV) scale separation** inside an exact isometric Fast Fourier Transform (`RealFFT`) bijection, paired with volatility-anchored heteroskedastic heads and heavy-tailed Student-$t_\nu$ latent bases.
 
-📄 **Research Paper:** [*Renormalization-Group Spectral Normalizing Flows for Intraday Market Distributions and Volatility-Managed Execution* (`paper/main.pdf`)](paper/main.pdf)
+📄 **Research Papers:**
+* **1D Intraday Trajectory & Execution Paper:** [*Renormalization-Group Spectral Normalizing Flows for Intraday Market Distributions and Volatility-Managed Execution* (`paper/main.pdf`)](paper/main.pdf)
+* **2D Multi-Asset Spatio-Spectral & Neural Regime Paper:** [*Spatio-Spectral Renormalization-Group Normalizing Flows for Multi-Asset Market Distributions and Tail-Managed Portfolios* (`paper/paper_2d_asset_time_rg_fftflow.pdf`)](paper/paper_2d_asset_time_rg_fftflow.pdf)
 
 ![Multi-Seed 24h-to-8h Benchmark Summary](paper/figures/paper_benchmark_figure.png)
 
@@ -89,6 +91,25 @@ Evaluated across **4 expanding out-of-sample walk-forward folds (`2025-03` $\to$
 
 ---
 
+### C. 2D `(Asset × Time)` Spatio-Spectral Flow (`AssetTimeRGFFTFlow`) & Neural Regime DMN (`quant_lab/`)
+
+Extending `RG-FFTFlow` to an ex-ante top-10 cryptocurrency universe (`10 Assets × 12 Two-Hour Steps = 120D`, `14,872` uniform `2h` bars across `2023-06 -> 2026-11`), [`fftflow/asset_time_rg_flow.py`](fftflow/asset_time_rg_flow.py) composes training-fold correlation eigenmode whitening ($\Lambda^{-1/2} Q^\top$, exact log-det $-\frac{H}{2}\sum_m \ln\lambda_m$) along the **Asset** axis with isometric `RealFFT` along the **Time** axis and a 3-tier Wilsonian RG cascade (`Macro IR [15D] -> Idio IR [35D] -> Joint UV [70D]`):
+
+| Model / Portfolio (`120D` OOS & `3.4y` / `2024–2026` Walk-Forward) | Params | Joint LL | Basket CRPS | `5% VaR` Breach | `3.4y` Net (Calmar) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `Pooled 1D RG-FFTFlow` (No Asset Axis) | `278.9k` | `+395.9` | `190.0 bps` | `24.38%` (`4.9x` err) | — |
+| `1.0x Full 2D Time RealNVP` (No FFT/RG) | `324.4k` | **`+471.2`** | `177.0 bps` | `7.09%` | — |
+| **`1.0x 2D RG-FFTFlow` (3-Tier Spatio-Spectral RG)** | `319.3k` | `+465.7` | `177.2 bps` | **`4.56%`** (`0.44%` err) | `+44.2%` (**`0.90`**, DD **`-12.5%`**) |
+| **`1/10th Full 2D Spectral Flow` (`0.092x` Bottleneck)** | **`29.3k`** | `+464.2` | **`176.0 bps`** | `5.88%` | **`+44.5%`** (**`0.90`**, DD `-12.7%`) |
+| **`1/10th 2D RG-FFTFlow` (`0.097x` 3-Tier RG)** | `31.0k` | `+465.6` | `176.2 bps` | **`5.22%`** (**`0.22%` err**) | `+40.0%` (`0.80`, DD `-12.9%`) |
+
+* **Effective Cross-Sectional Breadth ($N_{\mathrm{eff}} = 1.92$):** Systemic market `PC1` explains `71.5%` of 10-coin variance ($N_{\mathrm{eff}} = (\sum\lambda_m)^2/\sum\lambda_m^2 = 1.92$, dropping to `1.25–1.65` in `2025–2026`), explaining why `10-Asset Combo + 2D Flow` cuts `3.4y` MaxDD by **53%** (`-12.5%` vs. `-26.7%`) and lifts Calmar **2.7×** (`0.90` vs. `0.33`) over `Single-Asset BTC + 1D Flow` while nearly tying raw `2025–2026` Sharpe (`1.05` vs. `1.07`).
+* **Learned Schmitt-Trigger Regime DMN (`quant_lab/deep_regime_nn.py`):** While standard BCE classifiers lose `-56.5%` (`BTC`) and `-77.5%` (`10-Coin`) to boundary-churn fees, our `871`-parameter differentiable Schmitt-trigger `CostAwareRegimeDMN + 1D RG-Flow` lifts strictly OOS `2024–2026` `BTC` Sharpe **3.4×** (`0.30 -> 1.03`), cuts MaxDD from `-28.5%` to **`-11.7%`**, and lifts Calmar **9.1×** (`0.11 -> 1.00` at `57x` turnover).
+
+![2D Spatio-Spectral Architecture & VaR Calibration](paper/figures/fig2_asset_time_2d_architecture.png)
+
+---
+
 ## 3. Repository Structure
 
 ```text
@@ -97,16 +118,19 @@ rg-fftflow/
 │   ├── bijectors.py             # Isometric RealFFT (O(H), log|det J|=0), RealNVP, Permute, Chain
 │   ├── flow.py                  # FFTFlow & ConditionalFFTFlow (Conv1D-GRU + Student-t base)
 │   ├── rg_flow.py               # Wilsonian IR-UV RG-FFTFlow, TF-RG-FFTFlow & CrossScaleCascade
+│   ├── asset_time_rg_flow.py    # 2D (Asset x Time) Spatio-Spectral AssetTimeRGFFTFlow & 3-tier RG
 │   ├── baselines.py             # GARCH(1,1)-t, ICLR 2021 Fourier Flows, CFM-TS (ODE), Dense Flows
 │   └── btc_data.py              # Strictly causal OHLCV windowing & embargoed chronological splits
 ├── paper/
-│   ├── main.tex / main.pdf      # 5-page manuscript & bibliography (references.bib)
-│   └── figures/                 # Multi-seed publication figures
+│   ├── main.tex / main.pdf      # 1D Intraday Trajectory & Volatility-Managed Execution manuscript
+│   ├── paper_2d_asset_time_rg_fftflow.tex / .pdf # 12-page 2D Spatio-Spectral & Neural Regime paper
+│   └── figures/                 # Multi-seed 1D & 2D publication figures
 ├── outputs/                     # Saved JSON benchmark summaries across all experiments
-├── tests/test_fftflow.py        # Parseval isometry, exact inversion & autograd slogdet suite
+├── tests/test_fftflow.py        # Parseval isometry, exact inversion & 1D/2D autograd slogdet suite
 ├── paper_benchmark.py           # 3-seed 24h->8h benchmark (Task A returns & Task B log-volatility)
 ├── paper_economic_value.py      # 4-fold 1.71y walk-forward risk-sizing & fee-frontier benchmark
-├── quant_lab/                   # Multi-asset 10-coin TSMOM, beta-neutral XSMOM & RG-FFTFlow portfolio lab
+├── quant_lab/                   # 10-coin 2D AssetTimeRGFFTFlow, 1/10th scaling & Schmitt-Trigger DMN lab
+├── multi_asset_bot.py           # 10-coin multi-asset 2D RG-FFTFlow CVaR_95 paper/live portfolio runner
 ├── ablation_benchmark.py        # 5-model controlled ablation (GBM -> Student-t -> RealNVP -> FFTFlow)
 ├── timeframe_comparison.py      # 3.4-year 2h / 6h / 1d horizon & fee-drag analysis
 ├── selective_regime_backtest.py # 4-fold expanding 1.7y OOS walk-forward trading evaluation
@@ -123,22 +147,25 @@ rg-fftflow/
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev,live]"
 
-# 1. Verify orthogonal RealFFT & exact autograd Jacobian determinants (atol = 1e-10..1e-12)
-.venv/bin/pytest -v
+# 1. Verify orthogonal RealFFT & exact 1D/2D autograd Jacobian determinants (atol = 1e-10..1e-12)
+.venv/bin/python tests/test_fftflow.py
 
 # 2. Fetch public historical 5-minute and 1-hour BTC-USD candles
 .venv/bin/python fetch_btc.py
 .venv/bin/python fetch_btc_1h.py
 
-# 3. Reproduce multi-seed 24h->8h paper benchmark, 5m ablations & 1.7y walk-forward backtests
+# 3. Reproduce 1D & 2D (Asset x Time) benchmarks, 1/10th capacity scaling & Neural Regime DMN
 .venv/bin/python paper_benchmark.py
 .venv/bin/python paper_economic_value.py
-.venv/bin/python ablation_benchmark.py
-.venv/bin/python selective_regime_backtest.py
+.venv/bin/python quant_lab/stage2_asset_time_flow.py
+.venv/bin/python quant_lab/tenth_param_ablation.py
+.venv/bin/python quant_lab/historic_full_benchmark.py
+.venv/bin/python quant_lab/deep_regime_nn.py
 
-# 4. Train production checkpoints & run paper execution bot (polls every 2h UTC close)
+# 4. Run 1D single-asset or 2D 10-asset CVaR_95 paper execution bots
 .venv/bin/python train_strategy_models.py
 .venv/bin/python trading_bot.py --timeframe 2h --sizing binary --mode paper --capital-usd 1000 --fee-bps 3 --loop
+.venv/bin/python multi_asset_bot.py --source local
 ```
 
 ---
